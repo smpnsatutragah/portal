@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UPTD SMP Negeri 1 Tragah | Website Resmi Sekolah</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --student-accent: #0d9488;
+      --ppdb-accent: #d97706;
+      --accent: #f59e0b;
+      --dark: #111827;
+      --gray: #4b5563;
+      --light-bg: #f8fafc;
+      --white: #ffffff;
+      --border: #e2e8f0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--light-bg);
+      color: var(--dark);
+      line-height: 1.6;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background-color: var(--primary);
+      color: #dbeafe;
+      font-size: 13px;
+      padding: 8px 20px;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .admin-top-link {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .admin-top-link:hover {
+      text-decoration: underline;
+    }
+
+    /* NAVBAR */
+    nav {
+      background-color: var(--white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--primary);
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-light);
+      background: #fff;
+    }
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--primary);
+    }
+    .brand-text span {
+      font-size: 12px;
+      color: var(--gray);
+      display: block;
+    }
+
+    /* NAV MENU */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: 6px;
+    }
+    .nav-links > li {
+      position: relative;
+    }
+    .nav-links > li > a {
+      display: inline-block;
+      padding: 9px 12px;
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 600;
+      font-size: 13.5px;
+      border-radius: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links > li > a:hover {
+      background-color: #eff6ff;
+      color: var(--primary-light);
+    }
+    .btn-ppdb-nav {
+      background-color: var(--ppdb-accent) !important;
+      color: var(--white) !important;
+    }
+    .btn-ppdb-nav:hover {
+      background-color: #b45309 !important;
+    }
+    .btn-student-nav {
+      background-color: var(--student-accent) !important;
+      color: var(--white) !important;
+    }
+    .btn-student-nav:hover {
+      background-color: #0f766e !important;
+    }
+    .btn-portal-nav {
+      background-color: var(--primary-light) !important;
+      color: var(--white) !important;
+    }
+    .btn-portal-nav:hover {
+      background-color: var(--primary) !important;
+    }
+
+    /* DROPDOWN MENU */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background-color: var(--white);
+      min-width: 310px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      border: 1px solid var(--border);
+      padding: 8px 0;
+      z-index: 1001;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .nav-links > li:hover .dropdown-menu {
+      display: block;
+    }
+    .dropdown-header {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      padding: 8px 16px 4px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-top: 4px;
+    }
+    .dropdown-header:first-child {
+      margin-top: 0;
+      border-top: none;
+    }
+    .dropdown-menu a {
+      display: block;
+      padding: 9px 16px;
+      text-decoration: none;
+      color: var(--dark);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s, padding-left 0.15s;
+    }
+    .dropdown-menu a:hover {
+      background-color: #eff6ff;
+      color: var(--primary-light);
+      padding-left: 20px;
+    }
+
+    /* MOBILE MENU TOGGLE */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--primary);
+    }
+
+    /* HERO SECTION */
+    .hero {
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.94), rgba(37, 99, 235, 0.88));
+      color: var(--white);
+      padding: 72px 20px;
+      text-align: center;
+    }
+    .hero-inner {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background-color: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h2 {
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+    .hero p {
+      font-size: 16px;
+      opacity: 0.92;
+      margin-bottom: 28px;
+    }
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background-color: var(--accent);
+      color: #111827;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: transform 0.15s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background-color: transparent;
+      color: var(--white);
+      border: 1.5px solid var(--white);
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* GENERAL SECTION */
+    section {
+      padding: 60px 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 40px;
+    }
+    .section-header h3 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .section-header p {
+      color: var(--gray);
+      font-size: 15px;
+    }
+
+    /* STATS BAR */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .stat-card strong {
+      display: block;
+      font-size: 24px;
+      color: var(--primary-light);
+      font-weight: 800;
+    }
+    .stat-card span {
+      font-size: 13.5px;
+      color: var(--gray);
+      font-weight: 600;
+    }
+
+    /* PROFIL & VISI MISI */
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background-color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .card h4 {
+      font-size: 18px;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li {
+      font-size: 14.5px;
+      color: var(--gray);
+    }
+    .card ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    /* PPDB / SPMB SECTION */
+    .bg-white {
+      background-color: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .ppdb-banner {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .ppdb-banner h4 {
+      font-size: 21px;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .ppdb-banner p {
+      font-size: 15px;
+      color: #78350f;
+      margin-bottom: 18px;
+    }
+    .ppdb-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-ppdb {
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .btn-ppdb-main {
+      background-color: #d97706;
+      color: #ffffff;
+    }
+    .btn-ppdb-main:hover {
+      background-color: #b45309;
+    }
+    .btn-ppdb-sec {
+      background-color: #ffffff;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .btn-ppdb-sec:hover {
+      background-color: #fef3c7;
+    }
+    .ppdb-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .step-box {
+      background: var(--light-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .step-box h5 {
+      font-size: 15.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .step-box p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* PENGUMUMAN & BERITA */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .news-card {
+      background-color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    .news-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-light);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .news-card h4 {
+      font-size: 16.5px;
+      margin-bottom: 8px;
+      color: var(--dark);
+    }
+    .news-card p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* PROGRAM UNGGULAN */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .pillar-box {
+      background: var(--light-bg);
+      border-top: 4px solid var(--primary-light);
+      border-radius: 10px;
+      padding: 24px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .pillar-box h4 {
+      font-size: 17px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .pillar-box p {
+      font-size: 14px;
+      color: var(--gray);
+    }
+
+    /* FOOTER */
+    footer {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      padding: 48px 20px 24px;
+    }
+    .footer-grid {
+      max-width: 1200px;
+      margin: 0 auto 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 30px;
+    }
+    .footer-col h5 {
+      color: var(--white);
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .footer-col p, .footer-col a {
+      font-size: 14px;
+      color: #94a3b8;
+      text-decoration: none;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .footer-col a:hover {
+      color: var(--white);
+    }
+    .admin-footer-btn {
+      display: inline-block !important;
+      margin-top: 10px;
+      padding: 7px 12px;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      color: #fde68a !important;
+      font-size: 13px !important;
+      font-weight: 600;
+    }
+    .admin-footer-btn:hover {
+      background-color: #334155;
+    }
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 20px;
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 1024px) {
+      .menu-toggle {
+        display: block;
+      }
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--white);
+        padding: 12px 20px 20px;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+      .nav-links.active {
+        display: flex;
+      }
+      .dropdown-menu {
+        position: static;
+        box-shadow: none;
+        border: none;
+        background: #f8fafc;
+        margin-top: 6px;
+        display: block;
+      }
+      .hero h2 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP INFO BAR -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>📍 Kec. Tragah, Kab. Bangkalan • Berdiri Sejak 1986 • Terakreditasi A (SSN) • ✉️ smpnsatutragah@gmail.com</span>
+      <a href="https://dash.cloudflare.com/0ac2120129d7a7a157cabbd1b3ca4832/workers/services/view/portal/production" target="_blank" class="admin-top-link">🔒 Panel Admin</a>
+    </div>
+  </div>
+
+  <!-- NAVBAR DENGAN MENU PPDB, SISWA & GURU -->
+  <nav>
+    <div class="nav-container">
+      <a href="#beranda" class="brand">
+        <img src="logo.png" alt="Logo UPTD SMPN 1 Tragah">
+        <div class="brand-text">
+          <h1>UPTD SMPN 1 TRAGAH</h1>
+          <span>IMTAQ • IPTEK • LIFESKILL</span>
+        </div>
+      </a>
+
+      <button class="menu-toggle" onclick="document.getElementById('navMenu').classList.toggle('active')">☰</button>
+
+      <ul class="nav-links" id="navMenu">
+        <li><a href="#beranda">Beranda</a></li>
+        <li><a href="#profil">Profil</a></li>
+        <li><a href="#ppdb" class="btn-ppdb-nav">Info PPDB / SPMB</a></li>
+
+        <!-- DROPDOWN 1: LAYANAN SISWA & PUBLIK (DARI S.ID/SPENSTRA) -->
+        <li>
+          <a href="#" class="btn-student-nav">Layanan Siswa &amp; Publik ▾</a>
+          <div class="dropdown-menu">
+            <div class="dropdown-header">🎓 Ujian &amp; Akademik Siswa</div>
+            <a href="#" target="_blank">CBT SPENSTRA</a>
+            <a href="#" target="_blank">e-Rapor Siswa</a>
+            <a href="#" target="_blank">Sertifikat TKA</a>
+            <a href="#" target="_blank">Pengumuman Kelulusan</a>
+
+            <div class="dropdown-header">📖 Perpustakaan Digital</div>
+            <a href="#" target="_blank">BUKU SEKOLAH</a>
+            <a href="#" target="_blank">Buku SMP Terbuka</a>
+
+            <div class="dropdown-header">🏛️ Informasi, Alumni &amp; Pengaduan</div>
+            <a href="#" target="_blank">INFO SEKOLAH</a>
+            <a href="#" target="_blank">Pendataan Alumni SMPN 1 Tragah</a>
+            <a href="#" target="_blank">Layanan Publik &amp; Pengaduan</a>
+          </div>
+        </li>
+
+        <!-- DROPDOWN 2: LAYANAN DIGITAL GURU (DARI LINKTREE) -->
+        <li>
+          <a href="#" class="btn-portal-nav">Layanan Digital Guru ▾</a>
+          <div class="dropdown-menu">
+            <div class="dropdown-header">📚 Akademik &amp; Kesiswaan</div>
+            <a href="#" target="_blank">e-Rapor SMP - Direktorat SMP</a>
+            <a href="#" target="_blank">Aplikasi Pemetaan Foto Siswa</a>
+            <a href="#" target="_blank">Jurnal dan Catatan Siswa BSAN, 7 KAIH &amp; Extra</a>
+            <a href="#" target="_blank">Jurnal Dan Berita Acara Piket</a>
+
+            <div class="dropdown-header">🗂️ Administrasi &amp; Kepegawaian</div>
+            <a href="#" target="_blank">Upload Presensi dan Penilaian Kinerja</a>
+            <a href="#" target="_blank">Penomoran Surat Online - Spenstra</a>
+            <a href="#" target="_blank">Surat Ijin Otomatis PDF</a>
+            <a href="#" target="_blank">Kertas KOP PERBUP 75/2024</a>
+            <a href="#" target="_blank">Pinjam Pakai Aset &amp; Fasilitas Sekolah</a>
+            <a href="#" target="_blank">ASN DIGITAL</a>
+
+            <div class="dropdown-header">🌐 Informasi Publik</div>
+            <a href="#" target="_blank">Informasi Status Layanan</a>
+            <a href="#" target="_blank">Blog SMPN 1 Tragah</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <header class="hero" id="beranda">
+    <div class="hero-inner">
+      <div class="badge">Sekolah Standar Nasional (SSN) • Terakreditasi A • Sejak 1986</div>
+      <h2>Selamat Datang di UPTD SMP Negeri 1 Tragah</h2>
+      <p>Sekolah menengah pertama tertua dan terpercaya di Kecamatan Tragah, Kabupaten Bangkalan. Mewujudkan generasi berkarakter mulia, unggul dalam prestasi, dan adaptif terhadap perkembangan teknologi.</p>
+      <div class="hero-buttons">
+        <a href="#ppdb" class="btn-primary">Info Pendaftaran PPDB</a>
+        <a href="#profil" class="btn-outline">Profil Lengkap Sekolah</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROFIL & KEUNGGULAN SEKOLAH (DARI GOOGLE SITES PPDB) -->
+  <section id="profil">
+    <div class="container">
+      <div class="section-header">
+        <h3>Profil &amp; Keunggulan Sekolah</h3>
+        <p>Rekam jejak panjang pengabdian pendidikan di Kecamatan Tragah sejak tahun 1986.</p>
+      </div>
+
+      <!-- ANGKA KEUNGGULAN -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <strong>Sejak 1986</strong>
+          <span>SMP Tertua di Kec. Tragah</span>
+        </div>
+        <div class="stat-card">
+          <strong>Akreditasi A</strong>
+          <span>Sekolah Standar Nasional (SSN 2008)</span>
+        </div>
+        <div class="stat-card">
+          <strong>99%</strong>
+          <span>Pendidik Profesional Tersertifikasi</span>
+        </div>
+        <div class="stat-card">
+          <strong>4 Ruang Khusus</strong>
+          <span>Lab IPA, Bahasa, Komputer &amp; Multimedia</span>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="card">
+          <h4>🏫 Sejarah &amp; Fasilitas Unggulan</h4>
+          <p><strong>UPTD SMP Negeri 1 Tragah</strong> adalah sekolah menengah tertua di Kecamatan Tragah yang berdiri sejak <strong>1986</strong> dan telah <strong>Terakreditasi A</strong> serta berpredikat <strong>Sekolah Standar Nasional (SSN sejak 2008)</strong>.</p>
+          <p style="margin-top: 10px;">Didukung oleh <strong>99% tenaga pengajar tersertifikasi profesional</strong> serta fasilitas penunjang lengkap meliputi <strong>3 Laboratorium (IPA, Bahasa, Komputer) dan Ruang Multimedia</strong>.</p>
+        </div>
+        <div class="card">
+          <h4>🎯 Visi &amp; Misi Utama</h4>
+          <p><strong>Visi:</strong> Terwujudnya peserta didik yang beriman dan bertakwa, berprestasi, berwawasan IPTEK, serta memiliki kecakapan hidup (<em>IMTAQ - IPTEK - LIFESKILL</em>).</p>
+          <ul>
+            <li>Menanamkan nilai keimanan, ketakwaan, dan budi pekerti luhur.</li>
+            <li>Menyelenggarakan pembelajaran aktif, kreatif, dan berbasis teknologi digital.</li>
+            <li>Mengembangkan bakat minat melalui ekstrakurikuler dan pembiasaan 7 KAIH.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN KHUSUS PPDB / SPMB (INTEGRASI DARI GOOGLE SITES PPDB) -->
+  <section id="ppdb" class="bg-white">
+    <div class="container">
+      <div class="section-header">
+        <h3>Penerimaan Peserta Didik Baru (PPDB / SPMB)</h3>
+        <p>Informasi resmi pendaftaran calon siswa baru UPTD SMP Negeri 1 Tragah.</p>
+      </div>
+
+      <div class="ppdb-banner">
+        <h4>📢 Pendaftaran Peserta Didik Baru Telah Dibuka!</h4>
+        <p>Demi kelancaran proses pendaftaran daring, silakan persiapkan <strong>Kartu NISN</strong> dan <strong>Kartu Keluarga (KK)</strong> terlebih dahulu untuk pengisian Nomor NISN dan NIK, serta siapkan alamat <strong>email aktif</strong> untuk menerima <em>Kartu Peserta PPDB</em>.</p>
+        <div class="ppdb-actions">
+          <a href="https://sites.google.com/view/ppdbsmpn1tragah/halaman-muka" target="_blank" class="btn-ppdb btn-ppdb-main">📝 Portal PPDB &amp; Daftar Online</a>
+          <a href="https://sites.google.com/view/ppdbsmpn1tragah/halaman-muka" target="_blank" class="btn-ppdb btn-ppdb-sec">📄 Download Brosur &amp; Formulir</a>
+          <a href="https://sites.google.com/view/ppdbsmpn1tragah/halaman-muka" target="_blank" class="btn-ppdb btn-ppdb-sec">💬 Hubungi WA Admin PPDB</a>
+        </div>
+      </div>
+
+      <div class="ppdb-steps">
+        <div class="step-box">
+          <h5>1. Siapkan Berkas Utama</h5>
+          <p>Pastikan Kartu NISN, Kartu Keluarga (NIK), dan alamat email aktif siswa/orang tua sudah siap sebelum mengisi formulir.</p>
+        </div>
+        <div class="step-box">
+          <h5>2. Isi Formulir Pendaftaran</h5>
+          <p>Klik tombol <strong>Portal PPDB &amp; Daftar Online</strong>, pilih jalur pendaftaran, dan lengkapi biodata sesuai dokumen resmi.</p>
+        </div>
+        <div class="step-box">
+          <h5>3. Simpan Kartu Peserta</h5>
+          <p>Kartu Peserta PPDB akan dikirimkan ke email aktif sebagai bukti pendaftaran resmi yang dapat disimpan di HP atau dicetak.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENGUMUMAN & INFO -->
+  <section id="pengumuman">
+    <div class="container">
+      <div class="section-header">
+        <h3>Papan Pengumuman &amp; Layanan Terpadu</h3>
+        <p>Seluruh akses layanan akademik siswa, pendaftaran baru, dan administrasi guru dalam satu portal.</p>
+      </div>
+      <div class="news-grid">
+        <div class="news-card">
+          <span class="news-date">LAYANAN SISWA &amp; ALUMNI</span>
+          <h4>Akses CBT, e-Rapor Siswa &amp; Buku Digital</h4>
+          <p>Siswa dan alumni dapat mengakses ujian daring CBT Spenstra, cek e-Rapor, unduh Sertifikat TKA, Buku Sekolah, hingga Pendataan Alumni melalui menu <strong>Layanan Siswa &amp; Publik</strong> di atas.</p>
+        </div>
+        <div class="news-card">
+          <span class="news-date">LAYANAN DIGITAL GURU</span>
+          <h4>Integrasi Administrasi &amp; Tata Persuratan</h4>
+          <p>Bapak/Ibu Guru dan Tendik dapat mengakses e-Rapor SMP, Jurnal Piket, Presensi, Penomoran Surat Online, serta Kertas KOP PERBUP 75/2024 pada menu <strong>Layanan Digital Guru</strong>.</p>
+        </div>
+        <div class="news-card">
+          <span class="news-date">KESISWAAN &amp; PEMBIASAAN</span>
+          <h4>Pelaksanaan Jurnal BSAN, 7 KAIH &amp; Ekstrakurikuler</h4>
+          <p>Pencatatan perkembangan karakter siswa, kegiatan 7 Kebiasaan Anak Indonesia Hebat (7 KAIH), serta presensi ekstrakurikuler dilaksanakan secara berkala melalui sistem daring sekolah.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILAR PENDIDIKAN -->
+  <section id="program" class="bg-white">
+    <div class="container">
+      <div class="section-header">
+        <h3>Tiga Pilar Pendidikan Spenstra</h3>
+        <p>Landasan utama pembinaan peserta didik di UPTD SMP Negeri 1 Tragah.</p>
+      </div>
+      <div class="pillars-grid">
+        <div class="pillar-box">
+          <h4>🕌 IMTAQ (Iman &amp; Taqwa)</h4>
+          <p>Pembiasaan kegiatan keagamaan, salat berjamaah, literasi Al-Qur'an, dan penguatan pendidikan karakter santun dalam keseharian.</p>
+        </div>
+        <div class="pillar-box">
+          <h4>💻 IPTEK (Ilmu Pengetahuan &amp; Teknologi)</h4>
+          <p>Pemanfaatan 3 Laboratorium &amp; Ruang Multimedia dalam pembelajaran, literasi numerasi, serta tata kelola layanan sekolah berbasis daring.</p>
+        </div>
+        <div class="pillar-box">
+          <h4>🛠️ LIFESKILL (Kecakapan Hidup)</h4>
+          <p>Pembinaan kemandirian, kepemimpinan OSIS, kepramukaan, seni budaya, dan olahraga agar siswa siap menghadapi tantangan masa depan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h5>UPTD SMP Negeri 1 Tragah</h5>
+        <p>Sekolah Menengah Pertama Negeri tertua di Kecamatan Tragah (berdiri sejak 1986), Terakreditasi A &amp; Sekolah Standar Nasional (SSN).</p>
+        <a href="https://dash.cloudflare.com/0ac2120129d7a7a157cabbd1b3ca4832/workers/services/view/portal/production" target="_blank" class="admin-footer-btn">⚙️ Login Admin Website (Cloudflare)</a>
+      </div>
+      <div class="footer-col">
+        <h5>Navigasi Halaman</h5>
+        <a href="#beranda">Beranda</a>
+        <a href="#profil">Profil &amp; Keunggulan</a>
+        <a href="#ppdb">Info PPDB / SPMB</a>
+        <a href="#pengumuman">Pengumuman Sekolah</a>
+        <a href="#program">Program Unggulan</a>
+      </div>
+      <div class="footer-col">
+        <h5>Kontak &amp; Layanan</h5>
+        <p>Alamat: Kec. Tragah, Kab. Bangkalan</p>
+        <p>Email: smpnsatutragah@gmail.com</p>
+        <p>Jam Layanan: Senin – Sabtu (07.00 – 14.00 WIB)</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 UPTD SMP Negeri 1 Tragah. Hak Cipta Dilindungi Undang-Undang.
+    </div>
+  </footer>
+
+</body>
+</html>
