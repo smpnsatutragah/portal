@@ -822,12 +822,12 @@
       &copy; 2026 UPTD SMP Negeri 1 Tragah. Hak Cipta Dilindungi Undang-Undang.
     </div>
   </footer>
-<!-- Modal Login & Ganti Password Portal Spenstra -->
+<!-- Modal Login, Profil & Dashboard Admin Spenstra -->
 <div id="spenstraAuthModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; font-family:sans-serif; padding:16px;">
-  <div style="background:#fff; width:100%; max-width:380px; border-radius:12px; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative;">
-    <button onclick="tutupModalAuth()" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#666;">&times;</button>
+  <div id="modalCardAuth" style="background:#fff; width:100%; max-width:400px; border-radius:12px; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative; max-height:90vh; overflow-y:auto;">
+    <button onclick="tutupModalAuth()" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:22px; cursor:pointer; color:#666;">&times;</button>
 
-    <!-- Tampilan Form Login -->
+    <!-- Form Login -->
     <div id="boxLogin">
       <h3 style="margin:0 0 6px; color:#0f172a;">Login Portal Spenstra</h3>
       <p style="margin:0 0 16px; font-size:13px; color:#64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru), atau akun Admin.</p>
@@ -837,12 +837,15 @@
       <button onclick="prosesLogin()" style="width:100%; padding:10px; background:#0284c7; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Masuk</button>
     </div>
 
-    <!-- Tampilan Setelah Login & Ganti Password -->
+    <!-- Profil & Ganti Password -->
     <div id="boxProfil" style="display:none;">
       <h3 id="txtNamaUser" style="margin:0 0 4px; color:#0f172a;"></h3>
-      <p id="txtRoleUser" style="margin:0 0 16px; font-size:13px; color:#0284c7; font-weight:bold;"></p>
+      <p id="txtRoleUser" style="margin:0 0 14px; font-size:13px; color:#0284c7; font-weight:bold;"></p>
 
-      <div style="border-top:1px solid #e2e8f0; padding-top:14px; margin-top:10px;">
+      <!-- Tombol Khusus Admin -->
+      <button id="btnBukaAdminDash" onclick="bukaDashboardAdmin()" style="display:none; width:100%; padding:10px; background:#1e3a8a; color:#fde68a; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:12px;">🛠️ Buka Dashboard Pengelolaan Akun</button>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:14px;">
         <p style="margin:0 0 8px; font-size:13px; font-weight:bold; color:#334155;">Ganti Password Akun</p>
         <input id="oldPass" type="password" placeholder="Password Lama" style="width:100%; box-sizing:border-box; padding:9px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:8px;">
         <input id="newPass" type="password" placeholder="Password Baru (min. 6 karakter)" style="width:100%; box-sizing:border-box; padding:9px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:8px;">
@@ -852,11 +855,65 @@
 
       <button onclick="prosesLogout()" style="width:100%; padding:9px; background:#f1f5f9; color:#dc2626; border:1px solid #cbd5e1; border-radius:8px; font-weight:bold; cursor:pointer;">Keluar (Logout)</button>
     </div>
+
+    <!-- Dashboard Pengelolaan Semua Akun (Khusus Admin) -->
+    <div id="boxAdminDash" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-right:24px;">
+        <div>
+          <h3 style="margin:0; color:#1e3a8a;">Dashboard Pengelolaan Akun</h3>
+          <span id="statAkun" style="font-size:12.5px; color:#475569;">Memuat data...</span>
+        </div>
+        <button onclick="renderStatusAuth()" style="padding:6px 12px; background:#e2e8f0; border:none; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">← Kembali</button>
+      </div>
+
+      <!-- Form Tambah Akun Baru -->
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:14px;">
+        <div style="font-size:12.5px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;">+ Tambah Akun Baru</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px;">
+          <input id="addUsername" type="text" placeholder="NIS / NIP" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <input id="addNama" type="text" placeholder="Nama Lengkap" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <select id="addRole" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru</option>
+          </select>
+          <input id="addKelas" type="text" placeholder="Kelas / Mapel" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        </div>
+        <button onclick="tambahAkunBaru()" style="margin-top:8px; padding:8px 14px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">Simpan Akun</button>
+      </div>
+
+      <!-- Filter & Pencarian -->
+      <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <input id="cariAkun" oninput="filterTabelAkun()" type="text" placeholder="Cari nama, NIS/NIP, atau kelas..." style="flex:1; min-width:180px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+        <select id="filterRole" onchange="filterTabelAkun()" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+          <option value="semua">Semua Role</option>
+          <option value="siswa">Siswa</option>
+          <option value="guru">Guru</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <!-- Tabel Data Akun -->
+      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px; max-height:360px;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+          <thead style="background:#1e3a8a; color:#fff; position:sticky; top:0;">
+            <tr>
+              <th style="padding:8px 10px;">NIS/NIP</th>
+              <th style="padding:8px 10px;">Nama Lengkap</th>
+              <th style="padding:8px 10px;">Role</th>
+              <th style="padding:8px 10px;">Kelas/Jabatan</th>
+              <th style="padding:8px 10px;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAkun"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
   let currentUser = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+  let semuaUsers = [];
 
   function bukaModalAuth() {
     document.getElementById("spenstraAuthModal").style.display = "flex";
@@ -868,7 +925,9 @@
   }
 
   function renderStatusAuth() {
-    const tombolHeader = document.querySelector('a[href*="Panel Admin"], button, a');
+    document.getElementById("modalCardAuth").style.maxWidth = "400px";
+    document.getElementById("boxAdminDash").style.display = "none";
+
     document.querySelectorAll("a, button").forEach(el => {
       if (el.textContent.includes("Panel Admin") || el.dataset.authBtn) {
         el.dataset.authBtn = "1";
@@ -883,10 +942,91 @@
       document.getElementById("boxProfil").style.display = "block";
       document.getElementById("txtNamaUser").textContent = currentUser.nama_lengkap;
       document.getElementById("txtRoleUser").textContent = `${currentUser.role.toUpperCase()} • ${currentUser.kelas_jabatan || "-"}`;
+      document.getElementById("btnBukaAdminDash").style.display = currentUser.role === "admin" ? "block" : "none";
     } else {
       document.getElementById("boxLogin").style.display = "block";
       document.getElementById("boxProfil").style.display = "none";
     }
+  }
+
+  async function bukaDashboardAdmin() {
+    document.getElementById("boxProfil").style.display = "none";
+    document.getElementById("boxAdminDash").style.display = "block";
+    document.getElementById("modalCardAuth").style.maxWidth = "860px";
+
+    const res = await fetch("/api/admin/users", {
+      headers: { "X-Admin-User": currentUser.username }
+    });
+    const data = await res.json();
+    if (data.success) {
+      semuaUsers = data.users;
+      const jmlSiswa = semuaUsers.filter(u => u.role === "siswa").length;
+      const jmlGuru = semuaUsers.filter(u => u.role === "guru").length;
+      document.getElementById("statAkun").textContent = `Total: ${semuaUsers.length} Akun (${jmlSiswa} Siswa • ${jmlGuru} Guru)`;
+      filterTabelAkun();
+    }
+  }
+
+  function filterTabelAkun() {
+    const q = document.getElementById("cariAkun").value.toLowerCase();
+    const roleFilter = document.getElementById("filterRole").value;
+    const filtered = semuaUsers.filter(u => {
+      const cocokRole = roleFilter === "semua" || u.role === roleFilter;
+      const cocokTeks = u.username.toLowerCase().includes(q) ||
+                        u.nama_lengkap.toLowerCase().includes(q) ||
+                        (u.kelas_jabatan || "").toLowerCase().includes(q);
+      return cocokRole && cocokTeks;
+    });
+
+    const tbody = document.getElementById("tbodyAkun");
+    tbody.innerHTML = filtered.map(u => `
+      <tr style="border-bottom:1px solid #e2e8f0;">
+        <td style="padding:7px 10px; font-family:monospace;">${u.username}</td>
+        <td style="padding:7px 10px; font-weight:600;">${u.nama_lengkap}</td>
+        <td style="padding:7px 10px;"><span style="background:${u.role==='guru'?'#dbeafe':u.role==='admin'?'#fef3c7':'#dcfce7'}; padding:2px 7px; border-radius:4px; font-size:11.5px; font-weight:bold;">${u.role.toUpperCase()}</span></td>
+        <td style="padding:7px 10px;">${u.kelas_jabatan || "-"}</td>
+        <td style="padding:7px 10px; white-space:nowrap;">
+          <button onclick="aksiUser('reset', ${u.id}, '${u.nama_lengkap}')" style="padding:3px 7px; background:#f59e0b; color:#fff; border:none; border-radius:4px; font-size:11.5px; cursor:pointer;">Reset PW</button>
+          ${u.role !== 'admin' ? `<button onclick="aksiUser('delete', ${u.id}, '${u.nama_lengkap}')" style="padding:3px 7px; background:#dc2626; color:#fff; border:none; border-radius:4px; font-size:11.5px; cursor:pointer; margin-left:4px;">Hapus</button>` : ''}
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function tambahAkunBaru() {
+    const username = document.getElementById("addUsername").value;
+    const nama_lengkap = document.getElementById("addNama").value;
+    const role = document.getElementById("addRole").value;
+    const kelas_jabatan = document.getElementById("addKelas").value;
+    if (!username || !nama_lengkap) return alert("NIS/NIP dan Nama wajib diisi!");
+
+    const res = await fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-User": currentUser.username },
+      body: JSON.stringify({ username, nama_lengkap, role, kelas_jabatan })
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (data.success) {
+      document.getElementById("addUsername").value = "";
+      document.getElementById("addNama").value = "";
+      document.getElementById("addKelas").value = "";
+      bukaDashboardAdmin();
+    }
+  }
+
+  async function aksiUser(action, id, nama) {
+    const teks = action === "reset" ? `Reset password ${nama} kembali ke spenstra2027?` : `Hapus akun ${nama} secara permanen?`;
+    if (!confirm(teks)) return;
+
+    const res = await fetch("/api/admin/user-action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-User": currentUser.username },
+      body: JSON.stringify({ action, id })
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (data.success) bukaDashboardAdmin();
   }
 
   async function prosesLogin() {
