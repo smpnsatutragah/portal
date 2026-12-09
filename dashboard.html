@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Akun | UPTD SMP Negeri 1 Tragah</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    header { background: #1e3a8a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 18px; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-warn { background: #f59e0b; color: #fff; padding: 4px 8px; font-size: 12px; }
+    .btn-red { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 12px; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    input, select { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { background: #1e3a8a; color: #fff; text-align: left; padding: 10px 12px; position: sticky; top: 0; }
+    td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    tr:hover { background: #f8fafc; }
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🛠️ Dashboard Portal UPTD SMPN 1 Tragah</h1>
+    <small id="infoUser" style="color:#fde68a;">Memeriksa sesi login...</small>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="/" class="btn btn-light">← Halaman Utama</a>
+    <button onclick="logout()" class="btn btn-red" style="padding:8px 14px; font-size:13px;">Keluar</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Panel Khusus Admin -->
+  <div id="panelAdmin" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <h3 style="margin:0; color:#1e3a8a;">Data Seluruh Akun Terdaftar</h3>
+        <span id="statAkun" style="font-weight:700; color:#0284c7; font-size:14px;"></span>
+      </div>
+
+      <!-- Tambah Akun -->
+      <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px;">
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#1e3a8a;">+ Tambah Siswa / Guru Baru</div>
+        <div class="grid-form">
+          <input id="addUser" type="text" placeholder="NIS / NIP">
+          <input id="addNama" type="text" placeholder="Nama Lengkap">
+          <select id="addRole">
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru</option>
+          </select>
+          <input id="addKelas" type="text" placeholder="Kelas / Jabatan">
+        </div>
+        <button onclick="tambahAkun()" class="btn btn-primary">Simpan Akun Baru</button>
+      </div>
+
+      <!-- Filter & Cari -->
+      <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+        <input id="cari" oninput="renderTabel()" type="text" placeholder="Cari nama, NIS/NIP, atau kelas..." style="flex:1; min-width:220px;">
+        <select id="filterRole" onchange="renderTabel()" style="width:170px;">
+          <option value="semua">Semua Role</option>
+          <option value="siswa">Siswa</option>
+          <option value="guru">Guru</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div style="overflow-x:auto; max-height:500px; border:1px solid #e2e8f0; border-radius:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>NIS / NIP</th>
+              <th>Nama Lengkap</th>
+              <th>Role</th>
+              <th>Kelas / Jabatan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Ganti Password (Untuk Semua User: Siswa, Guru, Admin) -->
+  <div class="card" style="max-width:460px;">
+    <h3 style="margin:0 0 12px; color:#1e3a8a;">🔑 Ganti Password Akun</h3>
+    <input id="oldPass" type="password" placeholder="Password Lama" style="margin-bottom:10px;">
+    <input id="newPass" type="password" placeholder="Password Baru (minimal 6 karakter)" style="margin-bottom:10px;">
+    <div id="msgPass" style="font-size:13px; margin-bottom:10px;"></div>
+    <button onclick="gantiPassword()" class="btn btn-green">Simpan Password Baru</button>
+  </div>
+</div>
+
+<script>
+  const user = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+  if (!user) {
+    alert("Silakan login terlebih dahulu di halaman utama!");
+    window.location.href = "/";
+  }
+
+  document.getElementById("infoUser").textContent = `${user.nama_lengkap} (${user.role.toUpperCase()} • ${user.kelas_jabatan || "-"})`;
+  let daftarUsers = [];
+
+  async function muatDataAdmin() {
+    if (user.role !== "admin") return;
+    document.getElementById("panelAdmin").style.display = "block";
+
+    const res = await fetch("/api/admin/users", { headers: { "X-Admin-User": user.username } });
+    const data = await res.json();
+    if (data.success) {
+      daftarUsers = data.users;
+      const siswa = daftarUsers.filter(u => u.role === "siswa").length;
+      const guru = daftarUsers.filter(u => u.role === "guru").length;
+      document.getElementById("statAkun").textContent = `Total: ${daftarUsers.length} Akun (${siswa} Siswa • ${guru} Guru)`;
+      renderTabel();
+    }
+  }
+
+  function renderTabel() {
+    const q = document.getElementById("cari").value.toLowerCase();
+    const rf = document.getElementById("filterRole").value;
+    const hasil = daftarUsers.filter(u =>
+      (rf === "semua" || u.role === rf) &&
+      (u.username.toLowerCase().includes(q) || u.nama_lengkap.toLowerCase().includes(q) || (u.kelas_jabatan || "").toLowerCase().includes(q))
+    );
+
+    document.getElementById("tbody").innerHTML = hasil.map((u, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td style="font-family:monospace;">${u.username}</td>
+        <td><strong>${u.nama_lengkap}</strong></td>
+        <td><span class="badge" style="background:${u.role==='guru'?'#dbeafe':u.role==='admin'?'#fef3c7':'#dcfce7'}">${u.role.toUpperCase()}</span></td>
+        <td>${u.kelas_jabatan || "-"}</td>
+        <td style="white-space:nowrap;">
+          <button onclick="aksiUser('reset', ${u.id}, '${u.nama_lengkap}')" class="btn btn-warn">Reset PW</button>
+          ${u.role !== 'admin' ? `<button onclick="aksiUser('delete', ${u.id}, '${u.nama_lengkap}')" class="btn btn-red">Hapus</button>` : ''}
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  async function tambahAkun() {
+    const username = document.getElementById("addUser").value;
+    const nama_lengkap = document.getElementById("addNama").value;
+    const role = document.getElementById("addRole").value;
+    const kelas_jabatan = document.getElementById("addKelas").value;
+    if (!username || !nama_lengkap) return alert("NIS/NIP dan Nama wajib diisi!");
+
+    const res = await fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+      body: JSON.stringify({ username, nama_lengkap, role, kelas_jabatan })
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (data.success) {
+      document.getElementById("addUser").value = "";
+      document.getElementById("addNama").value = "";
+      document.getElementById("addKelas").value = "";
+      muatDataAdmin();
+    }
+  }
+
+  async function aksiUser(action, id, nama) {
+    if (!confirm(action === "reset" ? `Reset password ${nama} ke spenstra2027?` : `Hapus akun ${nama}?`)) return;
+    const res = await fetch("/api/admin/user-action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+      body: JSON.stringify({ action, id })
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (data.success) muatDataAdmin();
+  }
+
+  async function gantiPassword() {
+    const oldPassword = document.getElementById("oldPass").value;
+    const newPassword = document.getElementById("newPass").value;
+    const msg = document.getElementById("msgPass");
+    const res = await fetch("/api/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: user.username, oldPassword, newPassword })
+    });
+    const data = await res.json();
+    msg.style.color = data.success ? "#16a34a" : "#dc2626";
+    msg.textContent = data.message;
+  }
+
+  function logout() {
+    localStorage.removeItem("spenstra_user");
+    window.location.href = "/";
+  }
+
+  muatDataAdmin();
+</script>
+</body>
+</html>
