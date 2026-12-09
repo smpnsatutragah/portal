@@ -147,7 +147,40 @@ export default {
       `).all();
       return Response.json({ success: true, rows: results });
     }
+// 9. API PUBLIK: Ambil Daftar Pengumuman Terbaru
+    if (url.pathname === "/api/pengumuman" && request.method === "GET") {
+      const { results } = await env.DB.prepare(
+        "SELECT id, judul, kategori, isi, penulis, tanggal FROM pengumuman ORDER BY id DESC LIMIT 12"
+      ).all();
+      return Response.json({ success: true, items: results });
+    }
 
+    // 10. API ADMIN & STAF: Tambah / Edit / Hapus Pengumuman
+    if (url.pathname === "/api/admin/pengumuman" && request.method === "POST") {
+      const adminKey = request.headers.get("X-Admin-User");
+      const cek = await env.DB.prepare("SELECT role, nama_lengkap FROM users WHERE username = ?").bind(adminKey || "").first();
+      if (!cek || (cek.role !== "admin" && cek.role !== "staf")) {
+        return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
+      }
+
+      const { action, id, judul, kategori, isi, tanggal } = await request.json();
+      if (action === "create") {
+        await env.DB.prepare(
+          "INSERT INTO pengumuman (judul, kategori, isi, penulis, tanggal) VALUES (?, ?, ?, ?, ?)"
+        ).bind(judul.trim(), kategori || "Pengumuman", isi.trim(), cek.nama_lengkap, tanggal).run();
+        return Response.json({ success: true, message: "Pengumuman berhasil diterbitkan!" });
+      }
+      if (action === "update") {
+        await env.DB.prepare(
+          "UPDATE pengumuman SET judul = ?, kategori = ?, isi = ?, tanggal = ? WHERE id = ?"
+        ).bind(judul.trim(), kategori || "Pengumuman", isi.trim(), tanggal, id).run();
+        return Response.json({ success: true, message: "Pengumuman berhasil diperbarui!" });
+      }
+      if (action === "delete") {
+        await env.DB.prepare("DELETE FROM pengumuman WHERE id = ?").bind(id).run();
+        return Response.json({ success: true, message: "Pengumuman dihapus." });
+      }
+    }
     return env.ASSETS.fetch(request);
   }
 };
