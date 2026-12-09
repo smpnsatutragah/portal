@@ -23,7 +23,7 @@
     .topbar { background-color: var(--primary); color: #dbeafe; font-size: 13px; padding: 8px 20px; }
     .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-    /* NAVBAR BERSIH & MENEMPEL */
+    /* NAVBAR */
     nav { background-color: var(--white); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); position: static; }
     .nav-container { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--primary); }
@@ -31,23 +31,28 @@
     .brand-text h1 { font-size: 17px; font-weight: 800; line-height: 1.2; color: var(--primary); }
     .brand-text span { font-size: 12px; color: var(--gray); display: block; }
 
-    .nav-links { display: flex; align-items: center; list-style: none; gap: 8px; flex-wrap: wrap; }
-    .nav-links > li > a { display: inline-block; padding: 8px 14px; text-decoration: none; color: var(--dark); font-weight: 600; font-size: 14px; border-radius: 6px; transition: background 0.15s; }
+    .nav-links { display: flex; align-items: center; list-style: none; gap: 6px; flex-wrap: wrap; }
+    .nav-links > li > a { display: inline-block; padding: 8px 12px; text-decoration: none; color: var(--dark); font-weight: 600; font-size: 13.5px; border-radius: 6px; transition: background 0.15s; }
     .nav-links > li > a:hover { background-color: #eff6ff; color: var(--primary-light); }
     .btn-portal-nav { background-color: var(--primary-light) !important; color: var(--white) !important; }
     .btn-portal-nav:hover { background-color: var(--primary) !important; }
 
-   /* HERO SECTION DENGAN FOTO GERBANG SEKOLAH */
+    /* HERO SECTION DENGAN FOTO GERBANG SEKOLAH */
     .hero {
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(30, 58, 138, 0.82)), url('gerbang.jpg') center/cover no-repeat;
       color: var(--white);
       padding: 84px 20px;
       text-align: center;
     }
+    .hero-inner { max-width: 820px; margin: 0 auto; }
+    .hero .badge { display: inline-block; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    .hero h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; line-height: 1.25; }
+    .hero p { font-size: 16px; color: #e2e8f0; margin-bottom: 22px; }
+
     /* SECTIONS */
     section { padding: 54px 20px; }
     .container { max-width: 1200px; margin: 0 auto; }
-    .section-header { text-align: center; max-width: 720px; margin: 0 auto 34px; }
+    .section-header { text-align: center; max-width: 740px; margin: 0 auto 34px; }
     .section-header h3 { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
     .section-header p { color: var(--gray); font-size: 15px; }
     .bg-white { background-color: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -60,20 +65,20 @@
     .stat-card small { display: block; font-size: 11.5px; color: #64748b; margin-top: 2px; }
 
     /* CARDS & TABLE */
-    .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 24px; }
+    .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
     .card { background-color: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 26px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
     .card h4 { font-size: 18px; color: var(--primary); margin-bottom: 12px; }
-    .card p, .card li { font-size: 14.5px; color: var(--gray); }
-    .card ul { padding-left: 20px; margin-top: 8px; }
-    .card li { margin-bottom: 6px; }
+    .card p, .card li { font-size: 14px; color: var(--gray); }
+    .card ul, .card ol { padding-left: 20px; margin-top: 8px; }
+    .card li { margin-bottom: 7px; }
 
     .info-table { width: 100%; border-collapse: collapse; font-size: 14px; }
     .info-table td { padding: 7px 4px; border-bottom: 1px solid #f1f5f9; color: var(--gray); }
     .info-table td:first-child { font-weight: 600; color: var(--dark); width: 44%; }
 
-    /* PILAR PENDIDIKAN */
+    /* FITUR & LAYANAN GRID */
     .pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .pillar-box { background: var(--light-bg); border-top: 4px solid var(--primary-light); border-radius: 10px; padding: 24px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .pillar-box { background: var(--light-bg); border-top: 4px solid var(--primary-light); border-radius: 10px; padding: 24px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
     .pillar-box h4 { font-size: 17px; color: var(--primary); margin-bottom: 8px; }
     .pillar-box p { font-size: 14px; color: var(--gray); }
 
@@ -108,8 +113,10 @@
 
       <ul class="nav-links">
         <li><a href="#beranda">Beranda</a></li>
-        <li><a href="#profil">Profil &amp; Data</a></li>
-        <li><a href="#program">Pilar Pendidikan</a></li>
+        <li><a href="#pengumuman">Pengumuman</a></li>
+        <li><a href="#profil">Profil &amp; Visi Misi</a></li>
+        <li><a href="#program">Fitur &amp; Layanan</a></li>
+        <li><a href="#layanan">Pengaduan</a></li>
         <li><a href="#loginSection" id="navLoginBtn" class="btn-portal-nav">🔒 Login Portal</a></li>
       </ul>
     </div>
@@ -120,19 +127,39 @@
     <div class="hero-inner">
       <div class="badge">NPSN 20531200 • Sekolah Standar Nasional (SSN) • Terakreditasi A • Sejak 1986</div>
       <h2>Selamat Datang di UPTD SMP Negeri 1 Tragah</h2>
-      <p>Sekolah menengah pertama negeri tertua dan terpercaya di Kecamatan Tragah, Kabupaten Bangkalan. Mewujudkan generasi berkarakter mulia, unggul dalam prestasi, dan adaptif terhadap perkembangan teknologi.</p>
+      <p>Sekolah menengah pertama negeri tertua dan terpercaya di Kecamatan Tragah, Kabupaten Bangkalan. Mewujudkan murid yang beriman dan bertakwa, berakhlak mulia, berprestasi, mandiri, berwawasan global, dan peduli lingkungan.</p>
       <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 12px;">
-  <a href="#profil" style="display: inline-block; background-color: #f59e0b; color: #0f172a; padding: 13px 26px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 14.5px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">Data &amp; Profil Sekolah</a>
-  <a href="#loginSection" style="display: inline-block; background-color: rgba(15, 23, 42, 0.75); color: #ffffff; border: 2px solid #ffffff; padding: 11px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14.5px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">Masuk Portal Siswa &amp; Guru</a>
-</div>
+        <a href="#profil" style="display: inline-block; background-color: #f59e0b; color: #0f172a; padding: 13px 26px; border-radius: 8px; text-decoration: none; font-weight: 800; font-size: 14.5px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">Data &amp; Profil Sekolah</a>
+        <a href="#loginSection" style="display: inline-block; background-color: rgba(15, 23, 42, 0.75); color: #ffffff; border: 2px solid #ffffff; padding: 11px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14.5px; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">Masuk Portal Siswa &amp; Guru</a>
+      </div>
     </div>
   </header>
 
-  <!-- PROFIL & STATISTIK DAPODIK -->
+  <!-- PAPAN PENGUMUMAN & BERITA SEKOLAH -->
+  <section id="pengumuman" class="bg-white">
+    <div class="container">
+      <div class="section-header">
+        <h3>📢 Pengumuman &amp; Berita Terbaru</h3>
+        <p>Informasi resmi kegiatan akademik, kesiswaan, dan program UPTD SMP Negeri 1 Tragah.</p>
+      </div>
+      <div id="gridPengumuman" class="about-grid">
+        <div class="card" style="border-top: 4px solid #2563eb;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="background:#eff6ff; color:#1e3a8a; padding:3px 9px; border-radius:4px; font-size:12px; font-weight:700;">Akademik</span>
+            <small style="color:#64748b;">📅 Semester 2026/2027 Gasal</small>
+          </div>
+          <h4>Pemantauan Ketercapaian Nilai e-Rapor &amp; Jurnal 7 KAIH</h4>
+          <p>Peserta didik kelas VII, VIII, dan IX dapat memantau perkembangan nilai semester serta pembiasaan 7 Kebiasaan Anak Indonesia Hebat (7 KAIH) secara daring melalui Portal Spenstra menggunakan NIS masing-masing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFIL, STATISTIK DAPODIK & VISI MISI -->
   <section id="profil">
     <div class="container">
       <div class="section-header">
-        <h3>Profil &amp; Statistik Sekolah</h3>
+        <h3>Profil, Statistik &amp; Visi Misi Sekolah</h3>
         <p>Data resmi satuan pendidikan berdasarkan Dapodik Kemendikdasmen Semester 2026/2027 Gasal.</p>
       </div>
 
@@ -181,49 +208,135 @@
 
         <div class="card">
           <h4>🎯 Visi &amp; Misi Utama</h4>
-          <p><strong>Visi:</strong> Terwujudnya peserta didik yang beriman dan bertakwa, berprestasi, berwawasan IPTEK, serta memiliki kecakapan hidup (<em>IMTAQ - IPTEK - LIFESKILL</em>).</p>
-          <ul>
-            <li>Menanamkan nilai keimanan, ketakwaan, dan budi pekerti luhur dalam kehidupan sehari-hari.</li>
-            <li>Menyelenggarakan pembelajaran aktif, kreatif, dan berbasis teknologi digital di seluruh kelas.</li>
-            <li>Mengembangkan potensi, bakat, dan minat siswa melalui ekstrakurikuler serta pembiasaan karakter.</li>
-            <li>Mewujudkan tata kelola administrasi sekolah yang transparan, tertib, dan terintegrasi daring.</li>
+          <p style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 12px; border-radius:6px; color:#1e3a8a; margin-bottom:12px;">
+            <strong>Visi:</strong><br>
+            <em>"Terwujudnya Murid yang Beriman dan Bertakwa, Berakhlak Mulia, Berprestasi, Mandiri, Berwawasan Global, dan Peduli Lingkungan."</em>
+          </p>
+          <p><strong>Misi:</strong></p>
+          <ol>
+            <li><strong>Pembiasaan Ibadah &amp; Karakter Mulia:</strong> Menyelenggarakan pembiasaan positif melalui penerapan <em>7 Kebiasaan Anak Indonesia Hebat (7 KAIH)</em> untuk menumbuhkan keimanan, ketakwaan kepada Tuhan Yang Maha Esa, dan akhlak mulia.</li>
+            <li><strong>Pembelajaran Kritis, Gemar Belajar &amp; Berprestasi:</strong> Mewujudkan pembelajaran bermakna yang menumbuhkan budaya gemar belajar, kemampuan berpikir kritis, rasa nasionalisme, dan prestasi akademik.</li>
+            <li><strong>Pengembangan Bakat, Inovasi &amp; Kecakapan Global:</strong> Melaksanakan program pengembangan potensi, kreativitas, inovasi, prestasi non-akademik, serta kecakapan hidup berbasis bakat-minat yang berorientasi lokal, nasional, dan global.</li>
+            <li><strong>Kemandirian &amp; Keterampilan Komunikasi:</strong> Membentuk murid yang mandiri, disiplin dalam mengatur pola hidup sehari-hari, serta mampu berkomunikasi secara efektif.</li>
+            <li><strong>Budaya Sekolah Aman dan Nyaman (BSAN):</strong> Membangun lingkungan sekolah yang aman, nyaman, ramah anak, inklusif, dan bebas dari kekerasan untuk mendukung tumbuh kembang optimal seluruh murid.</li>
+            <li><strong>Sekolah Sehat &amp; Berwawasan Lingkungan:</strong> Membudayakan pola hidup sehat (olahraga, gizi seimbang, dan istirahat teratur) serta kepedulian dalam menjaga kelestarian lingkungan sekolah.</li>
+            <li><strong>Sinergi &amp; Budaya Kolaborasi:</strong> Menciptakan ekosistem kolaborasi dan semangat bermasyarakat yang harmonis antara seluruh warga sekolah, orang tua, dan pemangku kepentingan.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR & LAYANAN DIGITAL SPENSTRA -->
+  <section id="program" class="bg-white">
+    <div class="container">
+      <div class="section-header">
+        <h3>🚀 Fitur &amp; Layanan Digital Spenstra</h3>
+        <p>Ekosistem digital terintegrasi untuk mendukung 7 KAIH, Budaya Sekolah Aman &amp; Nyaman (BSAN), dan transparansi akademik UPTD SMP Negeri 1 Tragah.</p>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-box" style="border-top-color: #16a34a;">
+          <div>
+            <h4>🪪 Kartu Pelajar Ber-QR (Tracking 7 KAIH &amp; BSAN)</h4>
+            <p>Identitas digital peserta didik dilengkapi kode QR terintegrasi untuk pemantauan harian <em>Jurnal 7 Kebiasaan Anak Indonesia Hebat (7 KAIH)</em> serta pelaporan cepat <em>Budaya Sekolah Aman dan Nyaman (BSAN)</em>.</p>
+          </div>
+          <a href="#loginSection" style="display:inline-block; margin-top:12px; font-weight:700; font-size:13.5px; color:#16a34a; text-decoration:none;">Akses Jurnal &amp; Kartu Siswa →</a>
+        </div>
+
+        <div class="pillar-box">
+          <div>
+            <h4>📊 Portal Ketercapaian Nilai e-Rapor</h4>
+            <p>Peserta didik dapat memantau grafik progres nilai, predikat, dan deskripsi capaian kompetensi tiap semester secara mandiri menggunakan NIS.</p>
+          </div>
+          <a href="#loginSection" style="display:inline-block; margin-top:12px; font-weight:700; font-size:13.5px; color:#2563eb; text-decoration:none;">Cek Nilai Siswa →</a>
+        </div>
+
+        <div class="pillar-box">
+          <div>
+            <h4>🖨️ Rekap &amp; Leger Nilai Otomatis</h4>
+            <p>Pengolahan dan pencetakan leger nilai lintas seluruh rombel (urut NIS) terintegrasi langsung dengan data e-Rapor untuk tata usaha dan kurikulum.</p>
+          </div>
+          <a href="#loginSection" style="display:inline-block; margin-top:12px; font-weight:700; font-size:13.5px; color:#2563eb; text-decoration:none;">Login Staf &amp; Admin →</a>
+        </div>
+
+        <div class="pillar-box" style="border-top-color: #dc2626;">
+          <div>
+            <h4>🛡️ Layanan Administrasi &amp; Pengaduan BSAN</h4>
+            <p>Akses permohonan surat, legalisir, papan pengumuman akademik, serta kanal perlindungan siswa dan pengaduan masyarakat yang terhubung ke SP4N-LAPOR!.</p>
+          </div>
+          <a href="#layanan" style="display:inline-block; margin-top:12px; font-weight:700; font-size:13.5px; color:#dc2626; text-decoration:none;">Akses Layanan Publik →</a>
+        </div>
+      </div>
+
+      <div style="margin-top:22px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:14px 20px; text-align:center;">
+        <span style="font-size:14px; color:#1e3a8a; font-weight:700;">🏛️ Semboyan &amp; Pilar Karakter Sekolah: IMTAQ (Iman &amp; Taqwa) • IPTEK (Ilmu &amp; Teknologi) • LIFESKILL (Kecakapan Hidup)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYANAN PUBLIK & PENGADUAN MASYARAKAT -->
+  <section id="layanan">
+    <div class="container">
+      <div class="section-header">
+        <h3>📣 Layanan Publik &amp; Kanal Pengaduan</h3>
+        <p>Komitmen transparansi, Budaya Sekolah Aman dan Nyaman (BSAN), dan pelayanan prima bagi peserta didik, orang tua, dan masyarakat.</p>
+      </div>
+
+      <div class="about-grid">
+        <div class="card" style="border-top: 4px solid #2563eb;">
+          <h4>🗂️ Layanan Administrasi &amp; Akademik</h4>
+          <p style="margin-bottom: 14px;">Akses cepat layanan surat-menyurat, legalisir, mutasi siswa, dan informasi akademik:</p>
+          <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 10px;">
+            <li>
+              <a href="#loginSection" style="display: block; padding: 10px 14px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; text-decoration: none; font-weight: 700;">
+                📊 Cek Ketercapaian Nilai e-Rapor Siswa →
+              </a>
+            </li>
+            <li>
+              <a href="mailto:smpnsatutragah@gmail.com?subject=Permohonan%20Layanan%20Administrasi%20Sekolah" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                ✉️ Permohonan Surat / Legalisir / Mutasi (Email Resmi) →
+              </a>
+            </li>
+            <li>
+              <a href="tel:03170926016" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                📞 Layanan Informasi Tata Usaha: 031-70926016 →
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top: 4px solid #dc2626;">
+          <h4>🛡️ Kanal Pengaduan &amp; Perlindungan Siswa (BSAN)</h4>
+          <p style="margin-bottom: 14px;">Sampaikan laporan, saran, atau pengaduan terkait pelayanan pendidikan dan perlindungan peserta didik:</p>
+          <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 10px;">
+            <li>
+              <a href="mailto:smpnsatutragah@gmail.com?subject=Pengaduan%20Masyarakat%20%2F%20BSAN%20-%20UPTD%20SMPN%201%20Tragah" style="display: block; padding: 10px 14px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 8px; text-decoration: none; font-weight: 700;">
+                📩 Kotak Pengaduan &amp; Saran Internal Sekolah →
+              </a>
+            </li>
+            <li>
+              <a href="https://www.lapor.go.id/" target="_blank" rel="noopener" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                🇮🇩 SP4N-LAPOR! (Layanan Aspirasi &amp; Pengaduan Online Rakyat) ↗
+              </a>
+            </li>
+            <li>
+              <a href="https://ult.kemendikdasmen.go.id/" target="_blank" rel="noopener" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                🏛️ Unit Layanan Terpadu (ULT) Kemendikdasmen ↗
+              </a>
+            </li>
           </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PILAR PENDIDIKAN -->
-  <section id="program" class="bg-white">
-    <div class="container">
-      <div class="section-header">
-        <h3>Tiga Pilar Pendidikan Spenstra</h3>
-        <p>Landasan utama pembinaan peserta didik di UPTD SMP Negeri 1 Tragah.</p>
-      </div>
-
-      <div class="pillars-grid">
-        <div class="pillar-box">
-          <h4>🕌 IMTAQ (Iman &amp; Taqwa)</h4>
-          <p>Pembiasaan kegiatan keagamaan, salat berjamaah, literasi Al-Qur'an, dan penguatan pendidikan karakter santun dalam keseharian.</p>
-        </div>
-        <div class="pillar-box">
-          <h4>💻 IPTEK (Ilmu Pengetahuan &amp; Teknologi)</h4>
-          <p>Pemanfaatan 3 Laboratorium &amp; perangkat multimedia dalam pembelajaran, literasi numerasi, serta layanan portal digital sekolah.</p>
-        </div>
-        <div class="pillar-box">
-          <h4>🛠️ LIFESKILL (Kecakapan Hidup)</h4>
-          <p>Pembinaan kemandirian, kepemimpinan OSIS, kepramukaan, seni budaya, dan olahraga agar siswa siap menghadapi tantangan masa depan.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- LOGIN TERTANAM DI HALAMAN -->
-  <section id="loginSection">
+  <section id="loginSection" class="bg-white">
     <div class="container">
       <div style="max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
         <h3 style="margin: 0 0 6px; color: #1e3a8a; font-size: 20px;">🔒 Login Portal Spenstra</h3>
-        <p style="margin: 0 0 16px; font-size: 13.5px; color: #64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru), atau akun Admin untuk menuju Dashboard.</p>
+        <p style="margin: 0 0 16px; font-size: 13.5px; color: #64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru/Staf), atau akun Admin untuk menuju Dashboard.</p>
         <input id="inpUser" type="text" placeholder="Username / NIS / NIP" style="width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
         <input id="inpPass" type="password" placeholder="Password" style="width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
         <div id="msgLogin" style="font-size: 13px; color: #dc2626; margin-bottom: 10px;"></div>
@@ -241,7 +354,7 @@
         <p>Jl. Raya Tragah, Kec. Tragah, Kab. Bangkalan, Jawa Timur</p>
       </div>
       <div class="footer-col">
-        <h5>Kontak Resmi</h5>
+        <h5>Kontak &amp; Layanan Resmi</h5>
         <p>📞 Telepon: 031-70926016</p>
         <p>✉️ Email: smpnsatutragah@gmail.com</p>
       </div>
@@ -254,12 +367,34 @@
   <script>
     const currentUser = JSON.parse(localStorage.getItem("spenstra_user") || "null");
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const btn = document.getElementById("navLoginBtn");
       if (currentUser && btn) {
         btn.href = "/dashboard.html";
         btn.textContent = `📊 Dashboard (${currentUser.nama_lengkap})`;
       }
+
+      // Muat Pengumuman Dinamis dari Database jika tersedia
+      try {
+        const resInfo = await fetch("/api/pengumuman");
+        if (resInfo.ok) {
+          const dataInfo = await resInfo.json();
+          const grid = document.getElementById("gridPengumuman");
+          if (dataInfo.success && dataInfo.items && dataInfo.items.length > 0) {
+            grid.innerHTML = dataInfo.items.map(p => `
+              <div class="card" style="border-top: 4px solid #2563eb;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <span style="background:#eff6ff; color:#1e3a8a; padding:3px 9px; border-radius:4px; font-size:12px; font-weight:700;">${p.kategori}</span>
+                  <small style="color:#64748b;">📅 ${p.tanggal}</small>
+                </div>
+                <h4 style="margin-bottom:8px;">${p.judul}</h4>
+                <p style="white-space:pre-line;">${p.isi}</p>
+                <small style="display:block; margin-top:12px; color:#64748b;">Oleh: ${p.penulis}</small>
+              </div>
+            `).join("");
+          }
+        }
+      } catch (e) {}
     });
 
     async function prosesLogin() {
