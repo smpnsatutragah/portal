@@ -44,6 +44,7 @@
       #kopPrintLeger { display: block !important; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 
@@ -190,6 +191,21 @@
       </table>
     </div>
   </div>
+    <!-- IMPORT LEGER EXCEL E-RAPOR (ADMIN & STAF) -->
+    <div class="card" id="cardImportLeger" style="border-top: 4px solid #16a34a;">
+      <h3 style="margin:0 0 6px; color:#15803d;">📥 Import Leger Nilai e-Rapor (Excel .xlsx / .xls)</h3>
+      <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
+        Unggah langsung file leger unduhan e-Rapor (contoh: <code>f_leger_7A.xlsx</code>). Sistem otomatis membaca kelas, semester, NIS, dan seluruh nilai mapel tanpa menggandakan data lama.
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <input type="file" id="fileLegerExcel" accept=".xlsx,.xls,.csv" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
+        <button onclick="prosesImportExcel()" id="btnImportExcel" class="btn" style="background:#16a34a; color:#fff; font-weight:700; padding:10px 18px;">
+          Unggah &amp; Simpan ke Database
+        </button>
+      </div>
+      <div id="statusImportExcel" style="margin-top:10px; font-size:13.5px; font-weight:600; color:#1e3a8a;"></div>
+    </div>
     <!-- 3. KELOLA AKUN (KHUSUS ADMIN UTAMA SAJA + KUNCI PENGAMAN) -->
     <div class="card" id="cardAkun" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
@@ -367,6 +383,119 @@ async function hapusPengumuman(id) {
 
 muatPengumumanAdmin();
   // 1. MUAT DATA SISWA
+  const KAMUS_MAPEL_ERAPOR = {
+    "PAID BP": "Pendidikan Agama Islam & Budi Pekerti",
+    "PP": "Pendidikan Pancasila",
+    "BI_1": "Bahasa Indonesia",
+    "BI_2": "Bahasa Inggris",
+    "MU": "Matematika",
+    "IPAI": "Ilmu Pengetahuan Alam (IPA)",
+    "IPSI": "Ilmu Pengetahuan Sosial (IPS)",
+    "PJODK": "PJOK",
+    "I": "Informatika",
+    "MLBD": "Muatan Lokal Bahasa Daerah (Madura)"
+  };
+
+  async function prosesImportExcel() {
+    const fileInput = document.getElementById("fileLegerExcel");
+    const statusEl = document.getElementById("statusImportExcel");
+    const btn = document.getElementById("btnImportExcel");
+
+    if (!fileInput.files || fileInput.files.length === 0) {
+      return alert("Pilih file Excel leger e-Rapor (.xlsx) terlebih dahulu!");
+    }
+
+    btn.disabled = true;
+    statusEl.style.color = "#1e3a8a";
+    statusEl.textContent = "⏳ Membaca struktur file leger e-Rapor...";
+
+    try {
+      const file = fileInput.files[0];
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+      // 1. Deteksi Semester dari Baris 1 (misal: "LEGER NILAI RAPOR SISWA TAHUN PELAJARAN 2026/2027 GANJIL")
+      const judulText = String(rows[0]?.[0] || "").trim();
+      const matchSem = judulText.match(/(\d{4}\/\d{4}\s*(?:GANJIL|GENAP|GASAL))/i);
+      const semester = matchSem ? matchSem[1].toUpperCase() : "2026/2027 GANJIL";
+
+      // 2. Deteksi Kelas dari Baris 3 Kolom C (misal: ": 7A")
+      const rawKelas = String(rows[2]?.[2] || rows[2]?.[1] || "").replace(/^:\s*/, "").trim();
+      const kelas = rawKelas || "7A";
+
+      // 3. Deteksi Header Mata Pelajaran (Baris 5-7, dari Kolom E/index 4 sampai sebelum Ketidakhadiran)
+      const mapelCols = [];
+      let biCounter = 0;
+      for (let col = 4; col <= 15; col++) {
+        const gabunganHeader = [rows[4]?.[col], rows[5]?.[col], rows[6]?.[col]]
+          .map(v => String(v || "").trim())
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        if (!gabunganHeader || /ketidakhadiran|sakit|izin|alpa|ekstr/i.test(gabunganHeader)) break;
+
+        let kode = gabunganHeader.toUpperCase();
+        if (kode === "BI") {
+          biCounter++;
+          kode = `BI_${biCounter}`;
+        }
+        const namaMapel = KAMUS_MAPEL_ERAPOR[kode] || gabunganHeader;
+        mapelCols.push({ col, namaMapel });
+      }
+
+      // 4. Ekstrak Baris Siswa mulai Baris 8 (index 7)
+      const records = [];
+      let jumlahSiswa = 0;
+      for (let r = 7; r < rows.length; r++) {
+        const row = rows[r];
+        const namaSiswa = String(row?.[1] || "").trim();
+        const nis = String(row?.[3] || "").trim();
+        if (!namaSiswa || !nis || isNaN(Number(nis))) continue;
+
+        jumlahSiswa++;
+        for (const m of mapelCols) {
+          const rawVal = row[m.col];
+          if (rawVal !== "" && rawVal !== null && !isNaN(Number(rawVal))) {
+            records.push({
+              nis,
+              nama_siswa: namaSiswa,
+              mapel: m.namaMapel,
+              nilai: Number(rawVal)
+            });
+          }
+        }
+      }
+
+      if (records.length === 0) {
+        throw new Error("Tidak ada angka nilai yang terbaca. Pastikan kolom nilai di file Excel sudah terisi.");
+      }
+
+      statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelas}) ke database...`;
+
+      const res = await fetch("/api/admin/import-leger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+        body: JSON.stringify({ semester, kelas, records })
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.message);
+
+      statusEl.style.color = "#15803d";
+      statusEl.textContent = `✅ ${data.message}`;
+      fileInput.value = "";
+      if (typeof muatNilaiSiswa === "function") muatNilaiSiswa();
+    } catch (err) {
+      statusEl.style.color = "#dc2626";
+      statusEl.textContent = `❌ Gagal: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
   async function muatNilaiSiswa() {
     if (user.role !== "siswa") return;
     document.getElementById("panelSiswa").style.display = "block";
