@@ -3,34 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Akun | UPTD SMP Negeri 1 Tragah</title>
+  <title>Dashboard Portal | UPTD SMP Negeri 1 Tragah</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #0f172a; }
     header { background: #1e3a8a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 18px; }
-    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-primary { background: #0284c7; color: #fff; }
     .btn-green { background: #16a34a; color: #fff; }
+    .btn-dark { background: #1e293b; color: #fff; }
     .btn-warn { background: #f59e0b; color: #fff; padding: 4px 8px; font-size: 12px; }
     .btn-red { background: #dc2626; color: #fff; padding: 4px 8px; font-size: 12px; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 16px; }
     .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    input, select { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; width: 100%; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th { background: #1e3a8a; color: #fff; text-align: left; padding: 10px 12px; position: sticky; top: 0; }
-    td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; }
+    input, select, textarea { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #1e3a8a; color: #fff; text-align: left; padding: 9px 10px; position: sticky; top: 0; white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
     tr:hover { background: #f8fafc; }
     .badge { padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 700; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; text-align: center; }
+    .stat-box strong { display: block; font-size: 22px; color: #1e3a8a; }
+    .stat-box span { font-size: 12.5px; color: #64748b; font-weight: 600; }
+    .bar-wrap { width: 100%; background: #e2e8f0; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+
+    @media print {
+      body { background: #fff; }
+      header, .no-print, #panelSiswa, #cardImport, #cardAkun, #cardPassword { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      #cardLeger { box-shadow: none; padding: 0; border: none; }
+      #wrapLeger { max-height: none !important; overflow: visible !important; border: none !important; }
+      table { font-size: 10.5pt; }
+      th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000; position: static; }
+      td { border: 1px solid #000; color: #000; }
+      #kopPrintLeger { display: block !important; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>🛠️ Dashboard Portal UPTD SMPN 1 Tragah</h1>
+    <h1>📊 Dashboard Portal UPTD SMPN 1 Tragah</h1>
     <small id="infoUser" style="color:#fde68a;">Memeriksa sesi login...</small>
   </div>
   <div style="display:flex; gap:8px;">
@@ -40,41 +59,139 @@
 </header>
 
 <div class="container">
-  <!-- Panel Khusus Admin -->
-  <div id="panelAdmin" style="display:none;">
+
+  <!-- PANEL KHUSUS SISWA -->
+  <div id="panelSiswa" style="display:none;">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <h3 style="margin:0; color:#1e3a8a;">Data Seluruh Akun Terdaftar</h3>
-        <span id="statAkun" style="font-weight:700; color:#0284c7; font-size:14px;"></span>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; color:#1e3a8a;">📈 Progres Ketercapaian Nilai e-Rapor</h3>
+          <small style="color:#64748b;">Pantau capaian kompetensi dan perkembangan nilai tiap semester.</small>
+        </div>
+        <select id="filterSemester" onchange="renderNilaiSiswa()" style="width:210px;">
+          <option value="semua">Semua Semester</option>
+        </select>
       </div>
 
-      <!-- Tambah Akun -->
+      <div class="stat-row">
+        <div class="stat-box"><strong id="siswaRata">-</strong><span>Rata-Rata Nilai</span></div>
+        <div class="stat-box"><strong id="siswaJmlMapel">0</strong><span>Mata Pelajaran Dinilai</span></div>
+        <div class="stat-box"><strong id="siswaTertinggi">-</strong><span>Nilai Tertinggi</span></div>
+      </div>
+
+      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Semester</th>
+              <th>Mata Pelajaran</th>
+              <th style="width:140px;">Nilai &amp; Progres</th>
+              <th>Predikat</th>
+              <th>Deskripsi Ketercapaian Kompetensi</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyNilaiSiswa">
+            <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data nilai e-Rapor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL ADMIN & STAF -->
+  <div id="panelAdminStaf" style="display:none;">
+
+    <!-- 1. CETAK LEGER SELURUH ROMBEL (URUT NIS) - BISA DIAKSES ADMIN & STAF -->
+    <div class="card" id="cardLeger">
+      <div id="kopPrintLeger" style="display:none; text-align:center; margin-bottom:14px; border-bottom:2px solid #000; padding-bottom:8px;">
+        <h3 style="margin:0;">LEGER KETERCAPAIAN NILAI E-RAPOR (URUT NIS)</h3>
+        <p style="margin:2px 0 0; font-size:12pt;">UPTD SMP NEGERI 1 TRAGAH • NPSN: 20531200</p>
+        <p id="subKopPrint" style="margin:2px 0 0; font-size:10.5pt;"></p>
+      </div>
+
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0; color:#1e3a8a;">🖨️ Rekap &amp; Cetak Leger Seluruh Rombel (Urut NIS)</h3>
+          <small style="color:#64748b;">Otomatis tersusun urut berdasarkan Nomor Induk Siswa (NIS) lintas seluruh rombel.</small>
+        </div>
+        <button onclick="cetakLeger()" class="btn btn-dark">🖨️ Cetak / Simpan PDF Leger</button>
+      </div>
+
+      <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+        <select id="legerSemester" onchange="renderLeger()" style="width:200px;">
+          <option value="semua">Semua Semester</option>
+        </select>
+        <select id="legerRombel" onchange="renderLeger()" style="width:180px;">
+          <option value="semua">Semua Rombel (Urut NIS)</option>
+        </select>
+        <input id="legerCari" oninput="renderLeger()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
+      </div>
+
+      <div id="wrapLeger" style="overflow-x:auto; max-height:460px; border:1px solid #e2e8f0; border-radius:8px;">
+        <table>
+          <thead id="theadLeger">
+            <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rombel</th><th>Nilai</th></tr>
+          </thead>
+          <tbody id="tbodyLeger">
+            <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data leger...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. IMPOR NILAI E-RAPOR - BISA DIAKSES ADMIN & STAF -->
+    <div class="card" id="cardImport">
+      <h3 style="margin:0 0 6px; color:#1e3a8a;">📥 Impor Ketercapaian Nilai e-Rapor (CSV / Excel)</h3>
+      <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
+        Tempel data rekap nilai dari Excel/e-Rapor dengan format dipisah titik koma (<code>;</code>) atau koma (<code>,</code>):<br>
+        <strong>NIS ; Semester ; Mata Pelajaran ; Nilai ; Predikat ; Deskripsi Ketercapaian</strong>
+      </p>
+      <textarea id="csvNilai" rows="4" placeholder="Contoh:&#10;6112;2026/2027 Gasal;Matematika;86;B;Mampu menyelesaikan persamaan linear dengan baik.&#10;6112;2026/2027 Gasal;IPA;88;B;Sangat baik dalam memahami sistem organ manusia."></textarea>
+      <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+        <button onclick="imporNilaiCSV()" class="btn btn-green">Unggah &amp; Simpan Nilai ke Portal</button>
+        <span id="msgImport" style="font-size:13px; font-weight:600;"></span>
+      </div>
+    </div>
+
+    <!-- 3. KELOLA AKUN (KHUSUS ADMIN UTAMA SAJA + KUNCI PENGAMAN) -->
+    <div class="card" id="cardAkun" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0; color:#1e3a8a;">👥 Data Seluruh Akun Terdaftar</h3>
+          <span id="statAkun" style="font-weight:700; color:#0284c7; font-size:13.5px;"></span>
+        </div>
+        <button id="btnToggleAksi" onclick="toggleModeEditAkun()" class="btn btn-light" style="border:1px solid #cbd5e1;">
+          🔒 Tombol Reset/Hapus Terkunci (Klik untuk Buka)
+        </button>
+      </div>
+
       <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px;">
-        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#1e3a8a;">+ Tambah Siswa / Guru Baru</div>
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#1e3a8a;">+ Tambah Siswa / Guru / Staf Baru</div>
         <div class="grid-form">
           <input id="addUser" type="text" placeholder="NIS / NIP">
           <input id="addNama" type="text" placeholder="Nama Lengkap">
           <select id="addRole">
             <option value="siswa">Siswa</option>
             <option value="guru">Guru</option>
+            <option value="staf">Staf / TU</option>
           </select>
           <input id="addKelas" type="text" placeholder="Kelas / Jabatan">
         </div>
         <button onclick="tambahAkun()" class="btn btn-primary">Simpan Akun Baru</button>
       </div>
 
-      <!-- Filter & Cari -->
       <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
         <input id="cari" oninput="renderTabel()" type="text" placeholder="Cari nama, NIS/NIP, atau kelas..." style="flex:1; min-width:220px;">
         <select id="filterRole" onchange="renderTabel()" style="width:170px;">
           <option value="semua">Semua Role</option>
           <option value="siswa">Siswa</option>
           <option value="guru">Guru</option>
+          <option value="staf">Staf / TU</option>
           <option value="admin">Admin</option>
         </select>
       </div>
 
-      <div style="overflow-x:auto; max-height:500px; border:1px solid #e2e8f0; border-radius:8px;">
+      <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
         <table>
           <thead>
             <tr>
@@ -83,7 +200,7 @@
               <th>Nama Lengkap</th>
               <th>Role</th>
               <th>Kelas / Jabatan</th>
-              <th>Aksi</th>
+              <th id="thAksi" style="display:none;">Aksi (Hati-hati)</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
@@ -92,8 +209,8 @@
     </div>
   </div>
 
-  <!-- Panel Ganti Password (Untuk Semua User: Siswa, Guru, Admin) -->
-  <div class="card" style="max-width:460px;">
+  <!-- PANEL GANTI PASSWORD (SEMUA USER) -->
+  <div class="card" id="cardPassword" style="max-width:460px;">
     <h3 style="margin:0 0 12px; color:#1e3a8a;">🔑 Ganti Password Akun</h3>
     <input id="oldPass" type="password" placeholder="Password Lama" style="margin-bottom:10px;">
     <input id="newPass" type="password" placeholder="Password Baru (minimal 6 karakter)" style="margin-bottom:10px;">
@@ -111,19 +228,221 @@
 
   document.getElementById("infoUser").textContent = `${user.nama_lengkap} (${user.role.toUpperCase()} • ${user.kelas_jabatan || "-"})`;
   let daftarUsers = [];
+  let daftarNilai = [];
+  let rawLeger = [];
+  let modeEditAkunAktif = false;
 
-  async function muatDataAdmin() {
-    if (user.role !== "admin") return;
-    document.getElementById("panelAdmin").style.display = "block";
+  function toggleModeEditAkun() {
+    modeEditAkunAktif = !modeEditAkunAktif;
+    const btn = document.getElementById("btnToggleAksi");
+    const th = document.getElementById("thAksi");
+    if (modeEditAkunAktif) {
+      btn.textContent = "🔓 Mode Reset/Hapus Aktif (Klik untuk Kunci Kembali)";
+      btn.style.background = "#fef3c7";
+      btn.style.borderColor = "#f59e0b";
+      th.style.display = "table-cell";
+    } else {
+      btn.textContent = "🔒 Tombol Reset/Hapus Terkunci (Klik untuk Buka)";
+      btn.style.background = "#e2e8f0";
+      btn.style.borderColor = "#cbd5e1";
+      th.style.display = "none";
+    }
+    renderTabel();
+  }
 
-    const res = await fetch("/api/admin/users", { headers: { "X-Admin-User": user.username } });
+  // 1. MUAT DATA SISWA
+  async function muatNilaiSiswa() {
+    if (user.role !== "siswa") return;
+    document.getElementById("panelSiswa").style.display = "block";
+
+    const res = await fetch(`/api/siswa/nilai?nis=${encodeURIComponent(user.username)}`);
     const data = await res.json();
     if (data.success) {
-      daftarUsers = data.users;
-      const siswa = daftarUsers.filter(u => u.role === "siswa").length;
-      const guru = daftarUsers.filter(u => u.role === "guru").length;
-      document.getElementById("statAkun").textContent = `Total: ${daftarUsers.length} Akun (${siswa} Siswa • ${guru} Guru)`;
-      renderTabel();
+      daftarNilai = data.nilai;
+      const semesters = [...new Set(daftarNilai.map(n => n.semester))];
+      const sel = document.getElementById("filterSemester");
+      semesters.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = `Semester ${s}`;
+        sel.appendChild(opt);
+      });
+      renderNilaiSiswa();
+    }
+  }
+
+  function renderNilaiSiswa() {
+    const sem = document.getElementById("filterSemester").value;
+    const hasil = daftarNilai.filter(n => sem === "semua" || n.semester === sem);
+    const tbody = document.getElementById("tbodyNilaiSiswa");
+
+    if (hasil.length === 0) {
+      document.getElementById("siswaRata").textContent = "-";
+      document.getElementById("siswaJmlMapel").textContent = "0";
+      document.getElementById("siswaTertinggi").textContent = "-";
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada data nilai e-Rapor untuk akun NIS <strong>${user.username}</strong>.</td></tr>`;
+      return;
+    }
+
+    const total = hasil.reduce((acc, cur) => acc + Number(cur.nilai), 0);
+    const rata = (total / hasil.length).toFixed(1);
+    const maks = Math.max(...hasil.map(n => Number(n.nilai)));
+
+    document.getElementById("siswaRata").textContent = rata;
+    document.getElementById("siswaJmlMapel").textContent = hasil.length;
+    document.getElementById("siswaTertinggi").textContent = maks;
+
+    tbody.innerHTML = hasil.map(n => {
+      const warna = n.nilai >= 85 ? "#16a34a" : n.nilai >= 75 ? "#0284c7" : "#f59e0b";
+      return `
+        <tr>
+          <td><small>${n.semester}</small></td>
+          <td><strong>${n.mapel}</strong></td>
+          <td>
+            <strong style="color:${warna}; font-size:15px;">${n.nilai}</strong> <small>/ 100</small>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(n.nilai, 100)}%; background:${warna};"></div></div>
+          </td>
+          <td><span class="badge" style="background:#eff6ff; color:#1e3a8a;">${n.predikat || "-"}</span></td>
+          <td style="color:#475569;">${n.deskripsi || "-"}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // 2. MUAT DATA ADMIN & STAF
+  async function muatDataAdminStaf() {
+    if (user.role !== "admin" && user.role !== "staf") return;
+    document.getElementById("panelAdminStaf").style.display = "block";
+
+    // Muat Leger (untuk Admin & Staf)
+    const resLeger = await fetch("/api/admin/leger", { headers: { "X-Admin-User": user.username } });
+    const dataLeger = await resLeger.json();
+    if (dataLeger.success) {
+      rawLeger = dataLeger.rows;
+      const sems = [...new Set(rawLeger.map(r => r.semester).filter(Boolean))];
+      const rombels = [...new Set(rawLeger.map(r => r.rombel).filter(Boolean))].sort();
+
+      document.getElementById("legerSemester").innerHTML = `<option value="semua">Semua Semester</option>` + sems.map(s => `<option value="${s}">${s}</option>`).join("");
+      document.getElementById("legerRombel").innerHTML = `<option value="semua">Semua Rombel (Urut NIS)</option>` + rombels.map(r => `<option value="${r}">Rombel ${r}</option>`).join("");
+      renderLeger();
+    }
+
+    // Muat Kelola Akun (Hanya untuk Admin Utama)
+    if (user.role === "admin") {
+      document.getElementById("cardAkun").style.display = "block";
+      const resUsers = await fetch("/api/admin/users", { headers: { "X-Admin-User": user.username } });
+      const dataUsers = await resUsers.json();
+      if (dataUsers.success) {
+        daftarUsers = dataUsers.users;
+        const siswa = daftarUsers.filter(u => u.role === "siswa").length;
+        const guru = daftarUsers.filter(u => u.role === "guru").length;
+        const staf = daftarUsers.filter(u => u.role === "staf").length;
+        document.getElementById("statAkun").textContent = `Total: ${daftarUsers.length} Akun (${siswa} Siswa • ${guru} Guru • ${staf} Staf)`;
+        renderTabel();
+      }
+    }
+  }
+
+  function renderLeger() {
+    const semFilter = document.getElementById("legerSemester").value;
+    const romFilter = document.getElementById("legerRombel").value;
+    const cariFilter = document.getElementById("legerCari").value.toLowerCase();
+
+    const mapelList = [...new Set(
+      rawLeger
+        .filter(r => r.mapel && (semFilter === "semua" || r.semester === semFilter))
+        .map(r => r.mapel)
+    )].sort();
+
+    const siswaMap = new Map();
+    rawLeger.forEach(r => {
+      if (romFilter !== "semua" && r.rombel !== romFilter) return;
+      if (cariFilter && !r.nis.toLowerCase().includes(cariFilter) && !r.nama_lengkap.toLowerCase().includes(cariFilter)) return;
+
+      if (!siswaMap.has(r.nis)) {
+        siswaMap.set(r.nis, { nis: r.nis, nama: r.nama_lengkap, rombel: r.rombel || "-", nilaiMapel: {} });
+      }
+      if (r.mapel && (semFilter === "semua" || r.semester === semFilter)) {
+        siswaMap.get(r.nis).nilaiMapel[r.mapel] = r.nilai;
+      }
+    });
+
+    document.getElementById("theadLeger").innerHTML = `
+      <tr>
+        <th>No</th>
+        <th>NIS</th>
+        <th>Nama Siswa</th>
+        <th>Rombel</th>
+        ${mapelList.map(m => `<th style="text-align:center;">${m}</th>`).join("")}
+        <th style="text-align:center;">Rata-Rata</th>
+      </tr>
+    `;
+
+    const siswaArr = Array.from(siswaMap.values());
+    if (siswaArr.length === 0) {
+      document.getElementById("tbodyLeger").innerHTML = `<tr><td colspan="${5 + mapelList.length}" style="text-align:center; color:#64748b;">Tidak ada data siswa yang cocok.</td></tr>`;
+      return;
+    }
+
+    document.getElementById("tbodyLeger").innerHTML = siswaArr.map((s, idx) => {
+      const nilaiVals = mapelList.map(m => s.nilaiMapel[m]).filter(v => v !== undefined && v !== null);
+      const rata = nilaiVals.length > 0 ? (nilaiVals.reduce((a, b) => a + Number(b), 0) / nilaiVals.length).toFixed(1) : "-";
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td style="font-family:monospace; font-weight:700;">${s.nis}</td>
+          <td><strong>${s.nama}</strong></td>
+          <td><span class="badge" style="background:#e0f2fe; color:#0369a1;">${s.rombel}</span></td>
+          ${mapelList.map(m => `<td style="text-align:center;">${s.nilaiMapel[m] !== undefined ? s.nilaiMapel[m] : "-"}</td>`).join("")}
+          <td style="text-align:center; font-weight:800; color:#1e3a8a;">${rata}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function cetakLeger() {
+    const sem = document.getElementById("legerSemester").value;
+    const rom = document.getElementById("legerRombel").value;
+    document.getElementById("subKopPrint").textContent =
+      `Semester: ${sem === "semua" ? "Semua Semester" : sem} | Rombel: ${rom === "semua" ? "Seluruh Rombel (Urut NIS)" : rom}`;
+    window.print();
+  }
+
+  async function imporNilaiCSV() {
+    const teks = document.getElementById("csvNilai").value.trim();
+    const msg = document.getElementById("msgImport");
+    if (!teks) return alert("Tempel data nilai terlebih dahulu!");
+
+    const baris = teks.split(/\r?\n/).filter(l => l.trim());
+    const rows = baris.map(line => {
+      const sep = line.includes(";") ? ";" : ",";
+      const [nis, semester, mapel, nilai, predikat, ...descParts] = line.split(sep);
+      return {
+        nis: nis || "",
+        semester: semester || "2026/2027 Gasal",
+        mapel: mapel || "",
+        nilai: Number(nilai) || 0,
+        predikat: predikat || "",
+        deskripsi: descParts.join(sep)
+      };
+    }).filter(r => r.nis && r.mapel);
+
+    if (rows.length === 0) return alert("Format tidak terbaca.");
+
+    msg.style.color = "#64748b";
+    msg.textContent = `Mengunggah ${rows.length} baris nilai...`;
+
+    const res = await fetch("/api/admin/import-nilai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+      body: JSON.stringify({ rows })
+    });
+    const data = await res.json();
+    msg.style.color = data.success ? "#16a34a" : "#dc2626";
+    msg.textContent = data.message;
+    if (data.success) {
+      document.getElementById("csvNilai").value = "";
+      muatDataAdminStaf();
     }
   }
 
@@ -140,12 +459,14 @@
         <td>${i + 1}</td>
         <td style="font-family:monospace;">${u.username}</td>
         <td><strong>${u.nama_lengkap}</strong></td>
-        <td><span class="badge" style="background:${u.role==='guru'?'#dbeafe':u.role==='admin'?'#fef3c7':'#dcfce7'}">${u.role.toUpperCase()}</span></td>
+        <td><span class="badge" style="background:${u.role==='guru'?'#dbeafe':u.role==='admin'?'#fef3c7':u.role==='staf'?'#e0e7ff':'#dcfce7'}">${u.role.toUpperCase()}</span></td>
         <td>${u.kelas_jabatan || "-"}</td>
-        <td style="white-space:nowrap;">
-          <button onclick="aksiUser('reset', ${u.id}, '${u.nama_lengkap}')" class="btn btn-warn">Reset PW</button>
-          ${u.role !== 'admin' ? `<button onclick="aksiUser('delete', ${u.id}, '${u.nama_lengkap}')" class="btn btn-red">Hapus</button>` : ''}
-        </td>
+        ${modeEditAkunAktif ? `
+          <td style="white-space:nowrap;">
+            <button onclick="aksiUser('reset', ${u.id}, '${u.nama_lengkap}')" class="btn btn-warn">Reset PW</button>
+            ${u.role !== 'admin' ? `<button onclick="aksiUser('delete', ${u.id}, '${u.nama_lengkap}')" class="btn btn-red">Hapus</button>` : ''}
+          </td>
+        ` : ''}
       </tr>
     `).join("");
   }
@@ -168,12 +489,12 @@
       document.getElementById("addUser").value = "";
       document.getElementById("addNama").value = "";
       document.getElementById("addKelas").value = "";
-      muatDataAdmin();
+      muatDataAdminStaf();
     }
   }
 
   async function aksiUser(action, id, nama) {
-    if (!confirm(action === "reset" ? `Reset password ${nama} ke spenstra2027?` : `Hapus akun ${nama}?`)) return;
+    if (!confirm(action === "reset" ? `Reset password ${nama} ke spenstra2027?` : `PERINGATAN: Hapus permanen akun ${nama}?`)) return;
     const res = await fetch("/api/admin/user-action", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
@@ -181,7 +502,7 @@
     });
     const data = await res.json();
     alert(data.message);
-    if (data.success) muatDataAdmin();
+    if (data.success) muatDataAdminStaf();
   }
 
   async function gantiPassword() {
@@ -203,7 +524,8 @@
     window.location.href = "/";
   }
 
-  muatDataAdmin();
+  muatNilaiSiswa();
+  muatDataAdminStaf();
 </script>
 </body>
 </html>
