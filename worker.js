@@ -181,6 +181,42 @@ export default {
         return Response.json({ success: true, message: "Pengumuman dihapus." });
       }
     }
+    // 11. API ADMIN & STAF: Import Massal Leger Nilai e-Rapor (Upsert Batch)
+    if (url.pathname === "/api/admin/import-leger" && request.method === "POST") {
+      const adminKey = request.headers.get("X-Admin-User");
+      const cek = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
+      if (!cek || (cek.role !== "admin" && cek.role !== "staf")) {
+        return Response.json({ success: false, message: "Akses ditolak! Hanya Admin & Staf." }, { status: 403 });
+      }
+
+      const { semester, kelas, records } = await request.json();
+      if (!records || !Array.isArray(records) || records.length === 0) {
+        return Response.json({ success: false, message: "Data nilai dari file Excel kosong." }, { status: 400 });
+      }
+
+      const stmt = env.DB.prepare(`
+        INSERT INTO nilai (nis, nama_siswa, kelas, semester, mapel, nilai)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(nis, semester, mapel) DO UPDATE SET
+          nama_siswa = excluded.nama_siswa,
+          kelas = excluded.kelas,
+          nilai = excluded.nilai
+      `);
+
+      // Jalankan batch per 100 baris agar super cepat & hemat kuota D1
+      const chunkSize = 100;
+      for (let i = 0; i < records.length; i += chunkSize) {
+        const chunk = records.slice(i, i + chunkSize).map(r =>
+          stmt.bind(String(r.nis).trim(), r.nama_siswa, kelas, semester, r.mapel, Number(r.nilai))
+        );
+        await env.DB.batch(chunk);
+      }
+
+      return Response.json({
+        success: true,
+        message: `Berhasil mengimpor ${records.length} entri nilai kelas ${kelas} (${semester}) ke database!`
+      });
+    }
     return env.ASSETS.fetch(request);
   }
 };
