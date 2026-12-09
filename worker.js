@@ -26,7 +26,6 @@ export default {
         if (!newPassword || newPassword.length < 6) {
           return Response.json({ success: false, message: "Password baru minimal 6 karakter." }, { status: 400 });
         }
-
         const user = await env.DB.prepare(
           "SELECT id FROM users WHERE username = ? AND password = ?"
         ).bind(username.trim(), oldPassword).first();
@@ -34,7 +33,6 @@ export default {
         if (!user) {
           return Response.json({ success: false, message: "Password lama tidak sesuai!" }, { status: 401 });
         }
-
         await env.DB.prepare("UPDATE users SET password = ? WHERE id = ?").bind(newPassword, user.id).run();
         return Response.json({ success: true, message: "Password berhasil diperbarui!" });
       } catch (e) {
@@ -42,28 +40,35 @@ export default {
       }
     }
 
-    // 3. API ADMIN: Ambil Semua Data Akun
+    // 3. API SISWA: Ambil Nilai e-Rapor Berdasarkan NIS
+    if (url.pathname === "/api/siswa/nilai" && request.method === "GET") {
+      const nis = url.searchParams.get("nis") || "";
+      const { results } = await env.DB.prepare(
+        "SELECT id, semester, mapel, nilai, predikat, deskripsi FROM nilai_erapor WHERE nis = ? ORDER BY semester DESC, mapel ASC"
+      ).bind(nis.trim()).all();
+      return Response.json({ success: true, nilai: results });
+    }
+
+    // 4. API ADMIN UTAMA: Ambil Semua Akun (Hanya role 'admin')
     if (url.pathname === "/api/admin/users" && request.method === "GET") {
       const adminKey = request.headers.get("X-Admin-User");
       const cekAdmin = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
       if (!cekAdmin || cekAdmin.role !== "admin") {
         return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
       }
-
       const { results } = await env.DB.prepare(
         "SELECT id, username, nama_lengkap, role, kelas_jabatan FROM users ORDER BY role ASC, kelas_jabatan ASC, nama_lengkap ASC"
       ).all();
       return Response.json({ success: true, users: results });
     }
 
-    // 4. API ADMIN: Tambah Akun Baru
+    // 5. API ADMIN UTAMA: Tambah Akun Baru
     if (url.pathname === "/api/admin/users" && request.method === "POST") {
       const adminKey = request.headers.get("X-Admin-User");
       const cekAdmin = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
       if (!cekAdmin || cekAdmin.role !== "admin") {
         return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
       }
-
       try {
         const { username, password, nama_lengkap, role, kelas_jabatan } = await request.json();
         await env.DB.prepare(
@@ -75,14 +80,13 @@ export default {
       }
     }
 
-    // 5. API ADMIN: Reset Password / Hapus Akun
+    // 6. API ADMIN UTAMA: Reset Password / Hapus Akun (Terkunci ketat hanya untuk 'admin')
     if (url.pathname === "/api/admin/user-action" && request.method === "POST") {
       const adminKey = request.headers.get("X-Admin-User");
       const cekAdmin = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
       if (!cekAdmin || cekAdmin.role !== "admin") {
-        return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
+        return Response.json({ success: false, message: "Akses ditolak! Hanya Admin Utama yang diizinkan." }, { status: 403 });
       }
-
       const { action, id } = await request.json();
       if (action === "reset") {
         await env.DB.prepare("UPDATE users SET password = 'spenstra2027' WHERE id = ?").bind(id).run();
@@ -92,6 +96,56 @@ export default {
         await env.DB.prepare("DELETE FROM users WHERE id = ? AND role != 'admin'").bind(id).run();
         return Response.json({ success: true, message: "Akun berhasil dihapus" });
       }
+    }
+
+    // 7. API ADMIN & STAF: Impor Massal Nilai e-Rapor
+    if (url.pathname === "/api/admin/import-nilai" && request.method === "POST") {
+      const adminKey = request.headers.get("X-Admin-User");
+      const cek = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
+      if (!cek || (cek.role !== "admin" && cek.role !== "staf")) {
+        return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
+      }
+      try {
+        const { rows } = await request.json();
+        const stmt = env.DB.prepare(
+          "INSERT INTO nilai_erapor (nis, semester, mapel, nilai, predikat, deskripsi) VALUES (?, ?, ?, ?, ?, ?)"
+        );
+        const batch = rows.map(r => stmt.bind(
+          String(r.nis).trim(),
+          String(r.semester).trim(),
+          String(r.mapel).trim(),
+          Number(r.nilai) || 0,
+          String(r.predikat || "").trim(),
+          String(r.deskripsi || "").trim()
+        ));
+        await env.DB.batch(batch);
+        return Response.json({ success: true, message: `Berhasil mengimpor ${rows.length} data nilai e-Rapor!` });
+      } catch (e) {
+        return Response.json({ success: false, message: "Gagal impor nilai: " + e.message }, { status: 500 });
+      }
+    }
+
+    // 8. API ADMIN & STAF: Ambil Leger Nilai Seluruh Rombel (Urut NIS)
+    if (url.pathname === "/api/admin/leger" && request.method === "GET") {
+      const adminKey = request.headers.get("X-Admin-User");
+      const cek = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
+      if (!cek || (cek.role !== "admin" && cek.role !== "staf")) {
+        return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
+      }
+      const { results } = await env.DB.prepare(`
+        SELECT 
+          u.username AS nis,
+          u.nama_lengkap,
+          u.kelas_jabatan AS rombel,
+          n.semester,
+          n.mapel,
+          n.nilai
+        FROM users u
+        LEFT JOIN nilai_erapor n ON u.username = n.nis
+        WHERE u.role = 'siswa'
+        ORDER BY CAST(u.username AS INTEGER) ASC, u.username ASC, n.mapel ASC
+      `).all();
+      return Response.json({ success: true, rows: results });
     }
 
     return env.ASSETS.fetch(request);
