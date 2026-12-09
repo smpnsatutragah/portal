@@ -153,6 +153,43 @@
       </div>
     </div>
 
+    <!-- KELOLA PENGUMUMAN & BERITA (ADMIN & STAF) -->
+  <div class="card" id="cardPengumuman">
+    <h3 style="margin:0 0 6px; color:#1e3a8a;">📢 Kelola Pengumuman &amp; Berita Sekolah</h3>
+    <p style="margin:0 0 12px; font-size:13px; color:#64748b;">Info yang disimpan otomatis tampil di halaman depan website sekolah.</p>
+
+    <input type="hidden" id="editPengumumanId">
+    <div class="grid-form">
+      <input id="inpJudulInfo" type="text" placeholder="Judul Pengumuman / Berita" style="grid-column: span 2;">
+      <select id="inpKategoriInfo">
+        <option value="Pengumuman">Pengumuman</option>
+        <option value="Akademik">Akademik</option>
+        <option value="Kegiatan">Kegiatan</option>
+        <option value="PPDB / SPMB">PPDB / SPMB</option>
+      </select>
+    </div>
+    <textarea id="inpIsiInfo" rows="3" placeholder="Tulis isi pengumuman atau berita sekolah di sini..." style="margin-bottom:10px;"></textarea>
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:16px;">
+      <button id="btnSimpanInfo" onclick="simpanPengumuman()" class="btn btn-primary">Terbitkan Pengumuman</button>
+      <button id="btnBatalEditInfo" onclick="resetFormPengumuman()" class="btn btn-light" style="display:none;">Batal Edit</button>
+    </div>
+
+    <div style="overflow-x:auto; max-height:280px; border:1px solid #e2e8f0; border-radius:8px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Kategori</th>
+            <th>Judul &amp; Ringkasan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyPengumuman">
+          <tr><td colspan="4" style="text-align:center; color:#64748b;">Memuat daftar pengumuman...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
     <!-- 3. KELOLA AKUN (KHUSUS ADMIN UTAMA SAJA + KUNCI PENGAMAN) -->
     <div class="card" id="cardAkun" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
@@ -249,7 +286,86 @@
     }
     renderTabel();
   }
+let daftarPengumuman = [];
 
+async function muatPengumumanAdmin() {
+  if (user.role !== "admin" && user.role !== "staf") return;
+  const res = await fetch("/api/pengumuman");
+  const data = await res.json();
+  if (data.success) {
+    daftarPengumuman = data.items;
+    const tbody = document.getElementById("tbodyPengumuman");
+    if (daftarPengumuman.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada pengumuman.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = daftarPengumuman.map(p => `
+      <tr>
+        <td style="white-space:nowrap;"><small>${p.tanggal}</small></td>
+        <td><span class="badge" style="background:#dbeafe; color:#1e3a8a;">${p.kategori}</span></td>
+        <td><strong>${p.judul}</strong><br><small style="color:#64748b;">${p.isi.substring(0, 90)}${p.isi.length > 90 ? "..." : ""}</small></td>
+        <td style="white-space:nowrap;">
+          <button onclick="editPengumuman(${p.id})" class="btn btn-warn">Edit</button>
+          <button onclick="hapusPengumuman(${p.id})" class="btn btn-red">Hapus</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+}
+
+function editPengumuman(id) {
+  const p = daftarPengumuman.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editPengumumanId").value = p.id;
+  document.getElementById("inpJudulInfo").value = p.judul;
+  document.getElementById("inpKategoriInfo").value = p.kategori;
+  document.getElementById("inpIsiInfo").value = p.isi;
+  document.getElementById("btnSimpanInfo").textContent = "Simpan Perubahan";
+  document.getElementById("btnBatalEditInfo").style.display = "inline-block";
+}
+
+function resetFormPengumuman() {
+  document.getElementById("editPengumumanId").value = "";
+  document.getElementById("inpJudulInfo").value = "";
+  document.getElementById("inpKategoriInfo").value = "Pengumuman";
+  document.getElementById("inpIsiInfo").value = "";
+  document.getElementById("btnSimpanInfo").textContent = "Terbitkan Pengumuman";
+  document.getElementById("btnBatalEditInfo").style.display = "none";
+}
+
+async function simpanPengumuman() {
+  const id = document.getElementById("editPengumumanId").value;
+  const judul = document.getElementById("inpJudulInfo").value.trim();
+  const kategori = document.getElementById("inpKategoriInfo").value;
+  const isi = document.getElementById("inpIsiInfo").value.trim();
+  if (!judul || !isi) return alert("Judul dan isi pengumuman wajib diisi!");
+
+  const tanggal = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const res = await fetch("/api/admin/pengumuman", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+    body: JSON.stringify({ action: id ? "update" : "create", id, judul, kategori, isi, tanggal })
+  });
+  const data = await res.json();
+  alert(data.message);
+  if (data.success) {
+    resetFormPengumuman();
+    muatPengumumanAdmin();
+  }
+}
+
+async function hapusPengumuman(id) {
+  if (!confirm("Hapus pengumuman ini?")) return;
+  const res = await fetch("/api/admin/pengumuman", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
+    body: JSON.stringify({ action: "delete", id })
+  });
+  const data = await res.json();
+  if (data.success) muatPengumumanAdmin();
+}
+
+muatPengumumanAdmin();
   // 1. MUAT DATA SISWA
   async function muatNilaiSiswa() {
     if (user.role !== "siswa") return;
