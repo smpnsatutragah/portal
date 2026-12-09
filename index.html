@@ -822,6 +822,127 @@
       &copy; 2026 UPTD SMP Negeri 1 Tragah. Hak Cipta Dilindungi Undang-Undang.
     </div>
   </footer>
+<!-- Modal Login & Ganti Password Portal Spenstra -->
+<div id="spenstraAuthModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; font-family:sans-serif; padding:16px;">
+  <div style="background:#fff; width:100%; max-width:380px; border-radius:12px; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); position:relative;">
+    <button onclick="tutupModalAuth()" style="position:absolute; top:12px; right:14px; border:none; background:none; font-size:20px; cursor:pointer; color:#666;">&times;</button>
 
+    <!-- Tampilan Form Login -->
+    <div id="boxLogin">
+      <h3 style="margin:0 0 6px; color:#0f172a;">Login Portal Spenstra</h3>
+      <p style="margin:0 0 16px; font-size:13px; color:#64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru), atau akun Admin.</p>
+      <input id="inpUser" type="text" placeholder="Username / NIS / NIP" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:8px;">
+      <input id="inpPass" type="password" placeholder="Password" style="width:100%; box-sizing:border-box; padding:10px; margin-bottom:12px; border:1px solid #cbd5e1; border-radius:8px;">
+      <div id="msgLogin" style="font-size:13px; color:#dc2626; margin-bottom:10px;"></div>
+      <button onclick="prosesLogin()" style="width:100%; padding:10px; background:#0284c7; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">Masuk</button>
+    </div>
+
+    <!-- Tampilan Setelah Login & Ganti Password -->
+    <div id="boxProfil" style="display:none;">
+      <h3 id="txtNamaUser" style="margin:0 0 4px; color:#0f172a;"></h3>
+      <p id="txtRoleUser" style="margin:0 0 16px; font-size:13px; color:#0284c7; font-weight:bold;"></p>
+
+      <div style="border-top:1px solid #e2e8f0; padding-top:14px; margin-top:10px;">
+        <p style="margin:0 0 8px; font-size:13px; font-weight:bold; color:#334155;">Ganti Password Akun</p>
+        <input id="oldPass" type="password" placeholder="Password Lama" style="width:100%; box-sizing:border-box; padding:9px; margin-bottom:8px; border:1px solid #cbd5e1; border-radius:8px;">
+        <input id="newPass" type="password" placeholder="Password Baru (min. 6 karakter)" style="width:100%; box-sizing:border-box; padding:9px; margin-bottom:10px; border:1px solid #cbd5e1; border-radius:8px;">
+        <div id="msgPass" style="font-size:13px; margin-bottom:10px;"></div>
+        <button onclick="prosesGantiPassword()" style="width:100%; padding:9px; background:#16a34a; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:8px;">Simpan Password Baru</button>
+      </div>
+
+      <button onclick="prosesLogout()" style="width:100%; padding:9px; background:#f1f5f9; color:#dc2626; border:1px solid #cbd5e1; border-radius:8px; font-weight:bold; cursor:pointer;">Keluar (Logout)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentUser = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+
+  function bukaModalAuth() {
+    document.getElementById("spenstraAuthModal").style.display = "flex";
+    renderStatusAuth();
+  }
+
+  function tutupModalAuth() {
+    document.getElementById("spenstraAuthModal").style.display = "none";
+  }
+
+  function renderStatusAuth() {
+    const tombolHeader = document.querySelector('a[href*="Panel Admin"], button, a');
+    document.querySelectorAll("a, button").forEach(el => {
+      if (el.textContent.includes("Panel Admin") || el.dataset.authBtn) {
+        el.dataset.authBtn = "1";
+        el.href = "javascript:void(0)";
+        el.onclick = (e) => { e.preventDefault(); bukaModalAuth(); };
+        el.textContent = currentUser ? `👤 ${currentUser.nama_lengkap}` : "🔒 Login Portal";
+      }
+    });
+
+    if (currentUser) {
+      document.getElementById("boxLogin").style.display = "none";
+      document.getElementById("boxProfil").style.display = "block";
+      document.getElementById("txtNamaUser").textContent = currentUser.nama_lengkap;
+      document.getElementById("txtRoleUser").textContent = `${currentUser.role.toUpperCase()} • ${currentUser.kelas_jabatan || "-"}`;
+    } else {
+      document.getElementById("boxLogin").style.display = "block";
+      document.getElementById("boxProfil").style.display = "none";
+    }
+  }
+
+  async function prosesLogin() {
+    const username = document.getElementById("inpUser").value;
+    const password = document.getElementById("inpPass").value;
+    const msg = document.getElementById("msgLogin");
+    msg.textContent = "Memeriksa akun...";
+
+    const res = await fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+
+    if (!data.success) {
+      msg.textContent = data.message;
+      return;
+    }
+
+    currentUser = data.user;
+    localStorage.setItem("spenstra_user", JSON.stringify(currentUser));
+    msg.textContent = "";
+    renderStatusAuth();
+  }
+
+  async function prosesGantiPassword() {
+    const oldPassword = document.getElementById("oldPass").value;
+    const newPassword = document.getElementById("newPass").value;
+    const msg = document.getElementById("msgPass");
+    msg.style.color = "#64748b";
+    msg.textContent = "Menyimpan...";
+
+    const res = await fetch("/api/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: currentUser.username, oldPassword, newPassword })
+    });
+    const data = await res.json();
+
+    msg.style.color = data.success ? "#16a34a" : "#dc2626";
+    msg.textContent = data.message;
+    if (data.success) {
+      document.getElementById("oldPass").value = "";
+      document.getElementById("newPass").value = "";
+    }
+  }
+
+  function prosesLogout() {
+    currentUser = null;
+    localStorage.removeItem("spenstra_user");
+    renderStatusAuth();
+    tutupModalAuth();
+  }
+
+  document.addEventListener("DOMContentLoaded", renderStatusAuth);
+</script>
 </body>
 </html>
