@@ -1,0 +1,16 @@
+{
+  "name": "portal",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "db-spesntra",
+      "database_id": "f51b1dea-d408-4600-b3a2-39bbace5ae4d"
+    }
+  ]
+}
