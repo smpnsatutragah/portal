@@ -148,6 +148,18 @@
           <option value="semua">Semua Rombel (Urut NIS)</option>
         </select>
         <input id="legerCari" oninput="renderLeger()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
+        <select id="legerUrutan" onchange="renderLeger()" style="width:210px;">
+          <option value="nis">Urut NIS (Buku Induk)</option>
+          <option value="rata_desc">Urut Rata-Rata (Tertinggi → Terendah)</option>
+          <option value="rata_asc">Urut Rata-Rata (Terendah → Tertinggi)</option>
+        </select>
+        
+        <select id="legerTier" onchange="renderLeger()" style="width:210px;">
+          <option value="semua">Semua Siswa (3 Tier)</option>
+          <option value="tier1">Tier 1: Pintar (≥ 85,0)</option>
+          <option value="tier2">Tier 2: Sedang (75,0 – 84,9)</option>
+          <option value="tier3">Tier 3: Bimbingan Khusus (&lt; 75,0)</option>
+</select>
       </div>
 
       <div id="wrapLeger" style="overflow-x:auto; max-height:460px; border:1px solid #e2e8f0; border-radius:8px;">
@@ -610,108 +622,112 @@ muatPengumumanAdmin();
     }
   }
 
-  function renderLeger() {
-    const semFilter = document.getElementById("legerSemester").value;
-    const romFilter = document.getElementById("legerRombel").value;
-    const cariFilter = document.getElementById("legerCari").value.toLowerCase();
-
-    const mapelList = [...new Set(
-      rawLeger
-        .filter(r => r.mapel && (semFilter === "semua" || r.semester === semFilter))
-        .map(r => r.mapel)
-    )].sort();
-
-    const siswaMap = new Map();
-    rawLeger.forEach(r => {
-      if (romFilter !== "semua" && r.rombel !== romFilter) return;
-      if (cariFilter && !r.nis.toLowerCase().includes(cariFilter) && !r.nama_lengkap.toLowerCase().includes(cariFilter)) return;
-
-      if (!siswaMap.has(r.nis)) {
-        siswaMap.set(r.nis, { nis: r.nis, nama: r.nama_lengkap, rombel: r.rombel || "-", nilaiMapel: {} });
-      }
-      if (r.mapel && (semFilter === "semua" || r.semester === semFilter)) {
-        siswaMap.get(r.nis).nilaiMapel[r.mapel] = r.nilai;
-      }
-    });
-
-    document.getElementById("theadLeger").innerHTML = `
-      <tr>
-        <th>No</th>
-        <th>NIS</th>
-        <th>Nama Siswa</th>
-        <th>Rombel</th>
-        ${mapelList.map(m => `<th style="text-align:center;">${m}</th>`).join("")}
-        <th style="text-align:center;">Rata-Rata</th>
-      </tr>
-    `;
-
-    const siswaArr = Array.from(siswaMap.values());
-    if (siswaArr.length === 0) {
-      document.getElementById("tbodyLeger").innerHTML = `<tr><td colspan="${5 + mapelList.length}" style="text-align:center; color:#64748b;">Tidak ada data siswa yang cocok.</td></tr>`;
-      return;
-    }
-
-    document.getElementById("tbodyLeger").innerHTML = siswaArr.map((s, idx) => {
-      const nilaiVals = mapelList.map(m => s.nilaiMapel[m]).filter(v => v !== undefined && v !== null);
-      const rata = nilaiVals.length > 0 ? (nilaiVals.reduce((a, b) => a + Number(b), 0) / nilaiVals.length).toFixed(1) : "-";
-      return `
-        <tr>
-          <td>${idx + 1}</td>
-          <td style="font-family:monospace; font-weight:700;">${s.nis}</td>
-          <td><strong>${s.nama}</strong></td>
-          <td><span class="badge" style="background:#e0f2fe; color:#0369a1;">${s.rombel}</span></td>
-          ${mapelList.map(m => `<td style="text-align:center;">${s.nilaiMapel[m] !== undefined ? s.nilaiMapel[m] : "-"}</td>`).join("")}
-          <td style="text-align:center; font-weight:800; color:#1e3a8a;">${rata}</td>
-        </tr>
-      `;
-    }).join("");
+ function tentukanTier(rata) {
+  if (rata === null || isNaN(rata)) {
+    return { kode: "-", label: "Belum Ada Nilai", warna: "#64748b" };
   }
-
-  function cetakLeger() {
-    const sem = document.getElementById("legerSemester").value;
-    const rom = document.getElementById("legerRombel").value;
-    document.getElementById("subKopPrint").textContent =
-      `Semester: ${sem === "semua" ? "Semua Semester" : sem} | Rombel: ${rom === "semua" ? "Seluruh Rombel (Urut NIS)" : rom}`;
-    window.print();
+  if (rata >= 85) {
+    return { kode: "Tier 1", label: "Pintar (≥ 85,0)", warna: "#15803d" };
   }
+  if (rata >= 75) {
+    return { kode: "Tier 2", label: "Sedang (75,0–84,9)", warna: "#b45309" };
+  }
+  return { kode: "Tier 3", label: "Bimbingan Khusus (< 75,0)", warna: "#b91c1c" };
+}
 
-  async function imporNilaiCSV() {
-    const teks = document.getElementById("csvNilai").value.trim();
-    const msg = document.getElementById("msgImport");
-    if (!teks) return alert("Tempel data nilai terlebih dahulu!");
+function renderLeger() {
+  const sem = document.getElementById("legerSemester")?.value || "semua";
+  const rombel = document.getElementById("legerRombel")?.value || "semua";
+  const cari = (document.getElementById("legerCari")?.value || "").trim().toLowerCase();
+  const urutan = document.getElementById("legerUrutan")?.value || "nis";
+  const tierFilter = document.getElementById("legerTier")?.value || "semua";
 
-    const baris = teks.split(/\r?\n/).filter(l => l.trim());
-    const rows = baris.map(line => {
-      const sep = line.includes(";") ? ";" : ",";
-      const [nis, semester, mapel, nilai, predikat, ...descParts] = line.split(sep);
-      return {
-        nis: nis || "",
-        semester: semester || "2026/2027 Gasal",
-        mapel: mapel || "",
-        nilai: Number(nilai) || 0,
-        predikat: predikat || "",
-        deskripsi: descParts.join(sep)
+  const sumber = Array.isArray(dataLegerGlobal) ? dataLegerGlobal : [];
+  const tersaring = sumber.filter(item => {
+    const cocokSem = sem === "semua" || item.semester === sem;
+    const cocokRombel = rombel === "semua" || item.rombel === rombel;
+    const cocokCari = !cari ||
+      String(item.nis || "").toLowerCase().includes(cari) ||
+      String(item.nama || item.nama_siswa || "").toLowerCase().includes(cari);
+    return cocokSem && cocokRombel && cocokCari;
+  });
+
+  // Kelompokkan per siswa agar bisa dihitung rata-rata & tier-nya
+  const mapSiswa = {};
+  tersaring.forEach(row => {
+    const nisKey = String(row.nis || "");
+    if (!mapSiswa[nisKey]) {
+      mapSiswa[nisKey] = {
+        nis: nisKey,
+        nama: row.nama || row.nama_siswa || "-",
+        rombel: row.rombel || row.kelas || "-",
+        nilaiList: []
       };
-    }).filter(r => r.nis && r.mapel);
-
-    if (rows.length === 0) return alert("Format tidak terbaca.");
-
-    msg.style.color = "#64748b";
-    msg.textContent = `Mengunggah ${rows.length} baris nilai...`;
-
-    const res = await fetch("/api/admin/import-nilai", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Admin-User": user.username },
-      body: JSON.stringify({ rows })
-    });
-    const data = await res.json();
-    msg.style.color = data.success ? "#16a34a" : "#dc2626";
-    msg.textContent = data.message;
-    if (data.success) {
-      document.getElementById("csvNilai").value = "";
-      muatDataAdminStaf();
     }
+    const angka = Number(row.nilai);
+    if (!isNaN(angka)) mapSiswa[nisKey].nilaiList.push(angka);
+  });
+
+  let daftar = Object.values(mapSiswa).map(s => {
+    const jumlah = s.nilaiList.reduce((a, b) => a + b, 0);
+    const rata = s.nilaiList.length > 0 ? Number((jumlah / s.nilaiList.length).toFixed(2)) : null;
+    const tier = tentukanTier(rata);
+    return { ...s, jumlah, rata, tier };
+  });
+
+  // Filter berdasarkan 3 Tier
+  if (tierFilter !== "semua") {
+    daftar = daftar.filter(s => {
+      if (tierFilter === "tier1") return s.rata !== null && s.rata >= 85;
+      if (tierFilter === "tier2") return s.rata !== null && s.rata >= 75 && s.rata < 85;
+      if (tierFilter === "tier3") return s.rata !== null && s.rata < 75;
+      return true;
+    });
   }
+
+  // Urutkan sesuai pilihan dropdown
+  if (urutan === "nis") {
+    daftar.sort((a, b) => String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
+  } else if (urutan === "rata_desc") {
+    daftar.sort((a, b) => (b.rata ?? -1) - (a.rata ?? -1) || String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
+  } else if (urutan === "rata_asc") {
+    daftar.sort((a, b) => (a.rata ?? 999) - (b.rata ?? 999) || String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
+  }
+
+  const subKop = document.getElementById("subKopPrint");
+  if (subKop) {
+    const labelUrut = urutan === "nis" ? "Urut NIS (Buku Induk)" : (urutan === "rata_desc" ? "Urut Rata-Rata Tertinggi" : "Urut Rata-Rata Terendah");
+    subKop.textContent = `Semester: ${sem} • Rombel: ${rombel} • ${labelUrut} • Filter: ${tierFilter.toUpperCase()}`;
+  }
+
+  const tbody = document.getElementById("tbodyLeger");
+  if (!tbody) return;
+
+  if (daftar.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:12px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = daftar.map((s, idx) => `
+    <tr>
+      <td style="text-align:center;">${idx + 1}</td>
+      <td style="text-align:center; font-weight:600;">${s.nis}</td>
+      <td>${s.nama}</td>
+      <td style="text-align:center;">${s.rombel}</td>
+      <td style="text-align:center; font-weight:700;">${s.rata !== null ? s.rata.toFixed(1) : "-"}</td>
+      <td style="text-align:center; font-weight:700; color:${s.tier.warna};">${s.tier.kode}</td>
+      <td>${s.tier.label}</td>
+    </tr>
+  `).join("");
+}
+
+function cetakLeger() {
+  renderLeger();
+  const kop = document.getElementById("kopPrintLeger");
+  if (kop) kop.style.display = "block";
+  window.print();
+  if (kop) kop.style.display = "none";
+}
 
   function renderTabel() {
     const q = document.getElementById("cari").value.toLowerCase();
