@@ -275,149 +275,197 @@
     </div>
   </section>
 
-  <!-- LAYANAN PUBLIK & PENGADUAN MASYARAKAT -->
-  <section id="layanan">
-    <div class="container">
-      <div class="section-header">
-        <h3>📣 Layanan Publik &amp; Kanal Pengaduan</h3>
-        <p>Komitmen transparansi, Budaya Sekolah Aman dan Nyaman (BSAN), dan pelayanan prima bagi peserta didik, orang tua, dan masyarakat.</p>
+  <!-- <!-- LAYANAN PUBLIK & PENGADUAN MASYARAKAT -->
+<section id="layanan">
+  <div class="container">
+    <div class="section-header">
+      <h3>📣 Layanan Publik &amp; Kanal Pengaduan</h3>
+      <p>Komitmen transparansi, Budaya Sekolah Aman dan Nyaman (BSAN), dan pelayanan prima bagi peserta didik, orang tua, dan masyarakat.</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="card" style="border-top: 4px solid #2563eb;">
+        <h4>🗂️ Layanan Administrasi &amp; Akademik</h4>
+        <p style="margin-bottom: 14px;">Akses cepat layanan surat-menyurat, legalisir, mutasi siswa, dan informasi akademik:</p>
+        <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 10px;">
+          <li>
+            <a href="#loginSection" style="display: block; padding: 10px 14px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; text-decoration: none; font-weight: 700;">
+              📊 Cek Ketercapaian Nilai e-Rapor Siswa →
+            </a>
+          </li>
+          <li>
+            <a href="mailto:smpnsatutragah@gmail.com?subject=Permohonan%20Layanan%20Administrasi%20Sekolah" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+              ✉️ Permohonan Surat / Legalisir / Mutasi (Email Resmi) →
+            </a>
+          </li>
+          <li>
+            <a href="tel:03170926016" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
+              📞 Layanan Informasi Tata Usaha: 031-70926016 →
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <div class="about-grid">
-        <div class="card" style="border-top: 4px solid #2563eb;">
-          <h4>🗂️ Layanan Administrasi &amp; Akademik</h4>
-          <p style="margin-bottom: 14px;">Akses cepat layanan surat-menyurat, legalisir, mutasi siswa, dan informasi akademik:</p>
-          <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 10px;">
-            <li>
-              <a href="#loginSection" style="display: block; padding: 10px 14px; background: #eff6ff; color: #1e3a8a; border-radius: 8px; text-decoration: none; font-weight: 700;">
-                📊 Cek Ketercapaian Nilai e-Rapor Siswa →
-              </a>
-            </li>
-            <li>
-              <a href="mailto:smpnsatutragah@gmail.com?subject=Permohonan%20Layanan%20Administrasi%20Sekolah" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                ✉️ Permohonan Surat / Legalisir / Mutasi (Email Resmi) →
-              </a>
-            </li>
-            <li>
-              <a href="tel:03170926016" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                📞 Layanan Informasi Tata Usaha: 031-70926016 →
-              </a>
-            </li>
-          </ul>
+      <div class="card" style="border-top: 4px solid #dc2626;">
+        <h4>🛡️ Formulir Pengaduan &amp; Perlindungan Siswa (BSAN)</h4>
+        <p style="margin-bottom: 12px;">Sampaikan pengaduan layanan, laporan BSAN, atau permohonan reset sandi langsung ke admin sekolah:</p>
+
+        <form id="formPengaduan" onsubmit="kirimPengaduan(event)" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+          <input id="aduanNama" type="text" placeholder="Nama / NIS (boleh dikosongkan / Anonim)" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px;">
+          <select id="aduanKategori" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px; background:#fff;">
+            <option value="Reset Sandi Akun">Reset Sandi Akun Portal</option>
+            <option value="Pengaduan BSAN">Pengaduan BSAN (Keamanan &amp; Kenyamanan)</option>
+            <option value="Layanan Akademik">Layanan Akademik &amp; Administrasi</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <textarea id="aduanIsi" rows="3" required placeholder="Tulis laporan atau sebutkan NIS jika lupa sandi..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13.5px;"></textarea>
+          <button id="btnAduan" type="submit" style="padding:10px 14px; background:#dc2626; color:#fff; border:none; border-radius:8px; font-weight:700; font-size:13.5px; cursor:pointer;">
+            Kirim Pengaduan
+          </button>
+          <div id="msgAduan" style="font-size:13px; font-weight:600;"></div>
+        </form>
+
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <a href="https://www.lapor.go.id/" target="_blank" rel="noopener" style="color:#0f172a; text-decoration:none; font-weight:600;">🇮🇩 SP4N-LAPOR! ↗</a>
+          <a href="https://ult.kemendikdasmen.go.id/" target="_blank" rel="noopener" style="color:#0f172a; text-decoration:none; font-weight:600;">🏛️ ULT Kemendikdasmen ↗</a>
         </div>
-
-        <div class="card" style="border-top: 4px solid #dc2626;">
-          <h4>🛡️ Kanal Pengaduan &amp; Perlindungan Siswa (BSAN)</h4>
-          <p style="margin-bottom: 14px;">Sampaikan laporan, saran, atau pengaduan terkait pelayanan pendidikan dan perlindungan peserta didik:</p>
-          <ul style="list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 10px;">
-            <li>
-              <a href="mailto:smpnsatutragah@gmail.com?subject=Pengaduan%20Masyarakat%20%2F%20BSAN%20-%20UPTD%20SMPN%201%20Tragah" style="display: block; padding: 10px 14px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 8px; text-decoration: none; font-weight: 700;">
-                📩 Kotak Pengaduan &amp; Saran Internal Sekolah →
-              </a>
-            </li>
-            <li>
-              <a href="https://www.lapor.go.id/" target="_blank" rel="noopener" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                🇮🇩 SP4N-LAPOR! (Layanan Aspirasi &amp; Pengaduan Online Rakyat) ↗
-              </a>
-            </li>
-            <li>
-              <a href="https://ult.kemendikdasmen.go.id/" target="_blank" rel="noopener" style="display: block; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; text-decoration: none; font-weight: 600;">
-                🏛️ Unit Layanan Terpadu (ULT) Kemendikdasmen ↗
-              </a>
-            </li>
-          </ul>
-        </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- LOGIN TERTANAM DI HALAMAN -->
-  <section id="loginSection" class="bg-white">
-    <div class="container">
-      <div style="max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
-        <h3 style="margin: 0 0 6px; color: #1e3a8a; font-size: 20px;">🔒 Login Portal Spenstra</h3>
-        <p style="margin: 0 0 16px; font-size: 13.5px; color: #64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru/Staf), atau akun Admin untuk menuju Dashboard.</p>
-        <input id="inpUser" type="text" placeholder="Username / NIS / NIP" style="width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
-        <input id="inpPass" type="password" placeholder="Password" style="width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
-        <div id="msgLogin" style="font-size: 13px; color: #dc2626; margin-bottom: 10px;"></div>
-        <button onclick="prosesLogin()" style="width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">Masuk ke Dashboard</button>
+<!-- LOGIN TERTANAM DI HALAMAN -->
+<section id="loginSection" class="bg-white">
+  <div class="container">
+    <div style="max-width: 400px; margin: 0 auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+      <h3 style="margin: 0 0 6px; color: #1e3a8a; font-size: 20px;">🔒 Login Portal Spenstra</h3>
+      <p style="margin: 0 0 16px; font-size: 13.5px; color: #64748b;">Masuk menggunakan NIS (Siswa), NIP (Guru/Staf), atau akun Admin untuk menuju Dashboard.</p>
+
+      <input id="inpUser" type="text" placeholder="Username / NIS / NIP" style="width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+
+      <div style="position: relative; display: flex; align-items: center; margin-bottom: 10px;">
+        <input id="inpPass" type="password" placeholder="Password" style="width: 100%; padding: 10px 40px 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+        <button type="button" onclick="togglePass()" title="Lihat / sembunyikan password" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; font-size: 17px;">👁️</button>
       </div>
-    </div>
-  </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h5>UPTD SMP Negeri 1 Tragah</h5>
-        <p>NPSN: 20531200 • Terakreditasi A (SSN)</p>
-        <p>Jl. Raya Tragah, Kec. Tragah, Kab. Bangkalan, Jawa Timur</p>
+      <div style="text-align: right; margin-bottom: 10px; font-size: 13px;">
+        <a href="#layanan" style="color: #1e3a8a; font-weight: 600; text-decoration: none;">Lupa sandi? Hubungi Layanan</a>
       </div>
-      <div class="footer-col">
-        <h5>Kontak &amp; Layanan Resmi</h5>
-        <p>📞 Telepon: 031-70926016</p>
-        <p>✉️ Email: smpnsatutragah@gmail.com</p>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      &copy; 2026 UPTD SMP Negeri 1 Tragah. Hak Cipta Dilindungi.
-    </div>
-  </footer>
 
-  <script>
-    const currentUser = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+      <div id="msgLogin" style="font-size: 13px; color: #dc2626; margin-bottom: 10px;"></div>
+      <button onclick="prosesLogin()" style="width: 100%; padding: 11px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">Masuk ke Dashboard</button>
+    </div>
+  </div>
+</section>
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      const btn = document.getElementById("navLoginBtn");
-      if (currentUser && btn) {
-        btn.href = "/dashboard.html";
-        btn.textContent = `📊 Dashboard (${currentUser.nama_lengkap})`;
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h5>UPTD SMP Negeri 1 Tragah</h5>
+      <p>NPSN: 20531200 • Terakreditasi A (SSN)</p>
+      <p>Jl. Raya Tragah, Kec. Tragah, Kab. Bangkalan, Jawa Timur</p>
+    </div>
+    <div class="footer-col">
+      <h5>Kontak &amp; Layanan Resmi</h5>
+      <p>📞 Telepon: 031-70926016</p>
+      <p>✉️ Email: smpnsatutragah@gmail.com</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2026 UPTD SMP Negeri 1 Tragah. Hak Cipta Dilindungi.
+  </div>
+</footer>
+
+<script>
+const currentUser = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const btn = document.getElementById("navLoginBtn");
+  if (currentUser && btn) {
+    btn.href = "/dashboard.html";
+    btn.textContent = `📊 Dashboard (${currentUser.nama_lengkap})`;
+  }
+  try {
+    const resInfo = await fetch("/api/pengumuman");
+    if (resInfo.ok) {
+      const dataInfo = await resInfo.json();
+      const grid = document.getElementById("gridPengumuman");
+      if (dataInfo.success && dataInfo.items && dataInfo.items.length > 0) {
+        grid.innerHTML = dataInfo.items.map(p => `
+          <div class="card" style="border-top: 4px solid #2563eb;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="background:#eff6ff; color:#1e3a8a; padding:3px 9px; border-radius:4px; font-size:12px; font-weight:700;">${p.kategori}</span>
+              <small style="color:#64748b;">📅 ${p.tanggal}</small>
+            </div>
+            <h4 style="margin-bottom:8px;">${p.judul}</h4>
+            <p style="white-space:pre-line;">${p.isi}</p>
+            <small style="display:block; margin-top:12px; color:#64748b;">Oleh: ${p.penulis}</small>
+          </div>
+        `).join("");
       }
-
-      // Muat Pengumuman Dinamis dari Database jika tersedia
-      try {
-        const resInfo = await fetch("/api/pengumuman");
-        if (resInfo.ok) {
-          const dataInfo = await resInfo.json();
-          const grid = document.getElementById("gridPengumuman");
-          if (dataInfo.success && dataInfo.items && dataInfo.items.length > 0) {
-            grid.innerHTML = dataInfo.items.map(p => `
-              <div class="card" style="border-top: 4px solid #2563eb;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                  <span style="background:#eff6ff; color:#1e3a8a; padding:3px 9px; border-radius:4px; font-size:12px; font-weight:700;">${p.kategori}</span>
-                  <small style="color:#64748b;">📅 ${p.tanggal}</small>
-                </div>
-                <h4 style="margin-bottom:8px;">${p.judul}</h4>
-                <p style="white-space:pre-line;">${p.isi}</p>
-                <small style="display:block; margin-top:12px; color:#64748b;">Oleh: ${p.penulis}</small>
-              </div>
-            `).join("");
-          }
-        }
-      } catch (e) {}
-    });
-
-    async function prosesLogin() {
-      const username = document.getElementById("inpUser").value;
-      const password = document.getElementById("inpPass").value;
-      const msg = document.getElementById("msgLogin");
-      msg.textContent = "Memeriksa akun...";
-
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
-      });
-      const data = await res.json();
-
-      if (!data.success) {
-        msg.textContent = data.message;
-        return;
-      }
-
-      localStorage.setItem("spenstra_user", JSON.stringify(data.user));
-      window.location.href = "/dashboard.html";
     }
-  </script>
+  } catch (e) {}
+});
+
+function togglePass() {
+  const inp = document.getElementById("inpPass");
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+
+async function kirimPengaduan(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btnAduan");
+  const msg = document.getElementById("msgAduan");
+  const nama = document.getElementById("aduanNama").value.trim() || "Anonim";
+  const kategori = document.getElementById("aduanKategori").value;
+  const isi = document.getElementById("aduanIsi").value.trim();
+
+  btn.disabled = true;
+  msg.style.color = "#475569";
+  msg.textContent = "Mengirim...";
+
+  try {
+    const res = await fetch("/api/pengaduan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nama, kategori, isi })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success !== false) {
+      msg.style.color = "#15803d";
+      msg.textContent = "✅ Pengaduan terkirim.";
+      document.getElementById("formPengaduan").reset();
+    } else {
+      msg.style.color = "#dc2626";
+      msg.textContent = data.message || "Gagal mengirim pengaduan.";
+    }
+  } catch (err) {
+    msg.style.color = "#dc2626";
+    msg.textContent = "Gagal terhubung ke server.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function prosesLogin() {
+  const username = document.getElementById("inpUser").value;
+  const password = document.getElementById("inpPass").value;
+  const msg = document.getElementById("msgLogin");
+  msg.textContent = "Memeriksa akun...";
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password })
+  });
+  const data = await res.json();
+  if (!data.success) {
+    msg.textContent = data.message;
+    return;
+  }
+  localStorage.setItem("spenstra_user", JSON.stringify(data.user));
+  window.location.href = "/dashboard.html";
+}
+</script>
 </body>
 </html>
