@@ -32,17 +32,39 @@
     .bar-wrap { width: 100%; background: #e2e8f0; height: 8px; border-radius: 99px; overflow: hidden; margin-top: 5px; }
     .bar-fill { height: 100%; border-radius: 99px; }
 
-    @media print {
-      body { background: #fff; }
-      header, .no-print, #panelSiswa, #cardImport, #cardAkun, #cardPassword { display: none !important; }
-      .container { max-width: 100%; margin: 0; padding: 0; }
-      #cardLeger { box-shadow: none; padding: 0; border: none; }
-      #wrapLeger { max-height: none !important; overflow: visible !important; border: none !important; }
-      table { font-size: 10.5pt; }
-      th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000; position: static; }
-      td { border: 1px solid #000; color: #000; }
-      #kopPrintLeger { display: block !important; }
-    }
+  @media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 9pt;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #areaCetakLeger, #areaCetakLeger * {
+    visibility: visible;
+  }
+  #areaCetakLeger {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  #areaCetakLeger table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+  #areaCetakLeger th, #areaCetakLeger td {
+    border: 1px solid #000000 !important;
+    padding: 4px 5px !important;
+    color: #000000 !important;
+  }
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
