@@ -767,4 +767,3 @@ function tentukanTier(rata) {
   muatDataAdminStaf();
   aturHakAksesMenu();
   pilihMenu(user?.role === "siswa" ? "nilai-siswa" : "leger");
-}
