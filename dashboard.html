@@ -1169,6 +1169,8 @@ function tentukanTier(rata) {
   }
   muatNilaiSiswa();
   muatDataAdminStaf();
+  aturHakAksesMenu();
+  pilihMenu(user?.role === "siswa" ? "nilai-siswa" : "leger");
 </script>
     </body>
 </html>
