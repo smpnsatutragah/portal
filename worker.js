@@ -8,7 +8,7 @@ export default {
         const { username, password } = await request.json();
         const user = await env.DB.prepare(
           "SELECT id, username, nama_lengkap, role, kelas_jabatan FROM users WHERE username = ? AND password = ?"
-        ).bind(username.trim(), password).first();
+        ).bind(String(username || "").trim(), String(password || "")).first();
 
         if (!user) {
           return Response.json({ success: false, message: "Username atau password salah!" }, { status: 401 });
@@ -23,12 +23,12 @@ export default {
     if (url.pathname === "/api/change-password" && request.method === "POST") {
       try {
         const { username, oldPassword, newPassword } = await request.json();
-        if (!newPassword || newPassword.length < 6) {
+        if (!newPassword || String(newPassword).length < 6) {
           return Response.json({ success: false, message: "Password baru minimal 6 karakter." }, { status: 400 });
         }
         const user = await env.DB.prepare(
           "SELECT id FROM users WHERE username = ? AND password = ?"
-        ).bind(username.trim(), oldPassword).first();
+        ).bind(String(username || "").trim(), String(oldPassword || "")).first();
 
         if (!user) {
           return Response.json({ success: false, message: "Password lama tidak sesuai!" }, { status: 401 });
@@ -73,7 +73,13 @@ export default {
         const { username, password, nama_lengkap, role, kelas_jabatan } = await request.json();
         await env.DB.prepare(
           "INSERT INTO users (username, password, nama_lengkap, role, kelas_jabatan) VALUES (?, ?, ?, ?, ?)"
-        ).bind(username.trim(), password || "spenstra2027", nama_lengkap.trim(), role, kelas_jabatan.trim()).run();
+        ).bind(
+          String(username || "").trim(),
+          password || "spenstra2027",
+          String(nama_lengkap || "").trim(),
+          role,
+          String(kelas_jabatan || "").trim()
+        ).run();
         return Response.json({ success: true, message: "Akun berhasil ditambahkan!" });
       } catch (e) {
         return Response.json({ success: false, message: "Username/NIS/NIP sudah terdaftar!" }, { status: 400 });
@@ -133,6 +139,11 @@ export default {
         return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
       }
       const { results } = await env.DB.prepare(`
+        WITH semua_nilai AS (
+          SELECT nis, semester, mapel, nilai FROM nilai_erapor
+          UNION ALL
+          SELECT nis, semester, mapel, nilai FROM nilai
+        )
         SELECT 
           u.username AS nis,
           u.nama_lengkap,
@@ -141,13 +152,14 @@ export default {
           n.mapel,
           n.nilai
         FROM users u
-        LEFT JOIN nilai_erapor n ON u.username = n.nis
+        LEFT JOIN semua_nilai n ON u.username = n.nis
         WHERE u.role = 'siswa'
         ORDER BY CAST(u.username AS INTEGER) ASC, u.username ASC, n.mapel ASC
       `).all();
       return Response.json({ success: true, rows: results });
     }
-// 9. API PUBLIK: Ambil Daftar Pengumuman Terbaru
+
+    // 9. API PUBLIK: Ambil Daftar Pengumuman Terbaru
     if (url.pathname === "/api/pengumuman" && request.method === "GET") {
       const { results } = await env.DB.prepare(
         "SELECT id, judul, kategori, isi, penulis, tanggal FROM pengumuman ORDER BY id DESC LIMIT 12"
@@ -167,13 +179,13 @@ export default {
       if (action === "create") {
         await env.DB.prepare(
           "INSERT INTO pengumuman (judul, kategori, isi, penulis, tanggal) VALUES (?, ?, ?, ?, ?)"
-        ).bind(judul.trim(), kategori || "Pengumuman", isi.trim(), cek.nama_lengkap, tanggal).run();
+        ).bind(String(judul || "").trim(), kategori || "Pengumuman", String(isi || "").trim(), cek.nama_lengkap, tanggal).run();
         return Response.json({ success: true, message: "Pengumuman berhasil diterbitkan!" });
       }
       if (action === "update") {
         await env.DB.prepare(
           "UPDATE pengumuman SET judul = ?, kategori = ?, isi = ?, tanggal = ? WHERE id = ?"
-        ).bind(judul.trim(), kategori || "Pengumuman", isi.trim(), tanggal, id).run();
+        ).bind(String(judul || "").trim(), kategori || "Pengumuman", String(isi || "").trim(), tanggal, id).run();
         return Response.json({ success: true, message: "Pengumuman berhasil diperbarui!" });
       }
       if (action === "delete") {
@@ -181,6 +193,7 @@ export default {
         return Response.json({ success: true, message: "Pengumuman dihapus." });
       }
     }
+
     // 11. API ADMIN & STAF: Import Massal Leger Nilai e-Rapor (Upsert Batch)
     if (url.pathname === "/api/admin/import-leger" && request.method === "POST") {
       const adminKey = request.headers.get("X-Admin-User");
@@ -217,6 +230,7 @@ export default {
         message: `Berhasil mengimpor ${records.length} entri nilai kelas ${kelas} (${semester}) ke database!`
       });
     }
+
     return env.ASSETS.fetch(request);
   }
 };
