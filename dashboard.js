@@ -1,5 +1,4 @@
-<script>
-  const user = JSON.parse(localStorage.getItem("spenstra_user") || "null");
+const user = JSON.parse(localStorage.getItem("spenstra_user") || "null");
   if (!user) {
     alert("Silakan login terlebih dahulu di halaman utama!");
     window.location.href = "/";
