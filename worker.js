@@ -138,25 +138,29 @@ export default {
       if (!cek || (cek.role !== "admin" && cek.role !== "staf")) {
         return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
       }
-      const { results } = await env.DB.prepare(`
-        WITH semua_nilai AS (
-          SELECT nis, semester, mapel, nilai FROM nilai_erapor
-          UNION ALL
-          SELECT nis, semester, mapel, nilai FROM nilai
-        )
-        SELECT 
-          u.username AS nis,
-          u.nama_lengkap,
-          u.kelas_jabatan AS rombel,
-          n.semester,
-          n.mapel,
-          n.nilai
-        FROM users u
-        LEFT JOIN semua_nilai n ON u.username = n.nis
-        WHERE u.role = 'siswa'
-        ORDER BY CAST(u.username AS INTEGER) ASC, u.username ASC, n.mapel ASC
-      `).all();
-      return Response.json({ success: true, rows: results });
+      try {
+        const { results } = await env.DB.prepare(`
+          WITH semua_nilai AS (
+            SELECT nis, semester, mapel, nilai FROM nilai_erapor
+            UNION ALL
+            SELECT nis, semester, mapel, nilai FROM nilai
+          )
+          SELECT
+            u.username AS nis,
+            u.nama_lengkap,
+            u.kelas_jabatan AS rombel,
+            n.semester,
+            n.mapel,
+            n.nilai
+          FROM users u
+          LEFT JOIN semua_nilai n ON u.username = n.nis
+          WHERE u.role = 'siswa'
+          ORDER BY CAST(u.username AS INTEGER) ASC, u.username ASC, n.mapel ASC
+        `).all();
+        return Response.json({ success: true, rows: results });
+      } catch (e) {
+        return Response.json({ success: false, message: "Gagal memuat leger: " + e.message }, { status: 500 });
+      }
     }
 
     // 9. API PUBLIK: Ambil Daftar Pengumuman Terbaru
@@ -216,7 +220,6 @@ export default {
           nilai = excluded.nilai
       `);
 
-      // Jalankan batch per 100 baris agar super cepat & hemat kuota D1
       const chunkSize = 100;
       for (let i = 0; i < records.length; i += chunkSize) {
         const chunk = records.slice(i, i + chunkSize).map(r =>
