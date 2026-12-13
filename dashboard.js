@@ -943,6 +943,7 @@ async function initDashboard() {
   try {
     pastikanTombolMenuBacaD1Ada();
     pastikanPanelBacaD1Ada();
+    pastikanTombolAksesCepatD1Ada();
     perbaruiInfoUser();
     aturHakAksesMenu();
     const menuAwal = String(user?.role || "").toLowerCase() === "siswa" ? "nilai-siswa" : "tier-bsan";
@@ -1150,4 +1151,42 @@ function terapkanD1KeTierDanLeger() {
   renderTierBsan();
   renderLegerDkn();
   pilihMenu("tier-bsan");
+}
+
+
+function pastikanTombolAksesCepatD1Ada() {
+  if (document.getElementById("btnAksesCepatD1")) return;
+  const host =
+    document.getElementById("cardTierBsan") ||
+    document.getElementById("panelAdminStaf") ||
+    document.body;
+
+  const bar = document.createElement("div");
+  bar.id = "btnAksesCepatD1";
+  bar.style.display = "flex";
+  bar.style.flexWrap = "wrap";
+  bar.style.justifyContent = "space-between";
+  bar.style.alignItems = "center";
+  bar.style.gap = "8px";
+  bar.style.padding = "10px 14px";
+  bar.style.marginBottom = "12px";
+  bar.style.background = "#eff6ff";
+  bar.style.border = "1px solid #93c5fd";
+  bar.style.borderRadius = "8px";
+
+  bar.innerHTML = `
+    <span style="font-size:13px; color:#1e3a8a; font-weight:600;">
+      🗄️ Pemeriksaan Data Database D1:
+    </span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" onclick="pilihMenu('baca-d1')" style="background:#1e3a8a; color:#ffffff; border:none; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer;">
+        🗄️ Buka Baca Input D1
+      </button>
+      <button type="button" onclick="muatDataAdminStaf()" style="background:#0f766e; color:#ffffff; border:none; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer;">
+        🔄 Muat Ulang Data D1
+      </button>
+    </div>
+  `;
+
+  host.insertBefore(bar, host.firstChild);
 }
