@@ -356,7 +356,7 @@ async function prosesImportExcel() {
   }
 }
 
-function muatNilaiSiswa() {
+async function muatNilaiSiswa() {
   if (user.role !== "siswa") return;
   document.getElementById("panelSiswa").style.display = "block";
 
@@ -870,8 +870,20 @@ function toggleSidebar() {
   if (sidebar) sidebar.classList.toggle("open");
 }
 
-muatPengumumanAdmin();
-muatNilaiSiswa();
-muatDataAdminStaf();
-aturHakAksesMenu();
-pilihMenu(user?.role === "siswa" ? "nilai-siswa" : "tier-bsan");
+(async function initDashboard() {
+  try {
+    aturHakAksesMenu();
+    pilihMenu(user?.role === "siswa" ? "nilai-siswa" : "tier-bsan");
+    const infoEl = document.getElementById("infoUser");
+    if (infoEl && infoEl.textContent.includes("Memeriksa sesi login")) {
+      infoEl.textContent = `${user.nama_lengkap || user.username} (${String(user.role || "").toUpperCase()} • ${user.kelas_jabatan || "-"})`;
+    }
+    await Promise.allSettled([
+      muatPengumumanAdmin(),
+      muatNilaiSiswa(),
+      muatDataAdminStaf()
+    ]);
+  } catch (err) {
+    console.error("Init dashboard error:", err);
+  }
+})();
