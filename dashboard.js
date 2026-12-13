@@ -184,6 +184,13 @@ function ekstrakTahunDanSemester(rows) {
   return kandidat[0] || "2024/2025 GENAP";
 }
 
+function terlihatSepertiRombelValid(teks) {
+  const bersih = String(teks || "").replace(/^kelas\s*:?\s*/i, "").trim();
+  if (!bersih || bersih.length > 15) return false;
+  if (/keterangan|mapel|semester|tahun|nama|siswa|nis/i.test(bersih)) return false;
+  return /^(?:[789]|VII|VIII|IX)\s*[A-Z0-9_-]{0,6}$/i.test(bersih) || /^[A-Z0-9]{1,8}$/i.test(bersih);
+}
+
 function ekstrakRombelC3(rows) {
   const headerIdx = deteksiBarisHeaderLeger(rows);
   if (headerIdx >= 0) {
@@ -191,8 +198,8 @@ function ekstrakRombelC3(rows) {
     const idxKelas = headers.findIndex(h => ["KELAS", "ROMBEL", "ROMBLE"].includes(h));
     if (idxKelas >= 0) {
       for (let r = headerIdx + 1; r < rows.length; r++) {
-        const val = String(rows[r]?.[idxKelas] || "").trim();
-        if (val) return val.replace(/^kelas\s*:?\s*/i, "").trim();
+        const val = String(rows[r]?.[idxKelas] || "").replace(/^kelas\s*:?\s*/i, "").trim();
+        if (val && terlihatSepertiRombelValid(val)) return val;
       }
     }
   }
@@ -338,7 +345,10 @@ async function prosesImportExcel() {
       throw new Error("Tidak ada angka nilai yang terbaca. Pastikan kolom nilai di file Excel sudah terisi.");
     }
 
-    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelasDefault} • ${semesterDefault}) ke database...`;
+    const kelasKirim = records.find(r => r.kelas && terlihatSepertiRombelValid(r.kelas))?.kelas || kelasDefault;
+    const semesterKirim = records.find(r => r.semester)?.semester || semesterDefault;
+
+    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelasKirim} • ${semesterKirim}) ke database...`;
 
     const res = await fetch("/api/admin/import-leger", {
       method: "POST",
@@ -346,14 +356,14 @@ async function prosesImportExcel() {
         "Content-Type": "application/json",
         "X-Admin-User": user.username
       },
-      body: JSON.stringify({ semester: semesterDefault, kelas: kelasDefault, records })
+      body: JSON.stringify({ semester: semesterKirim, kelas: kelasKirim, records })
     });
     const data = await res.json();
 
     if (!data.success) throw new Error(data.message);
 
     statusEl.style.color = "#15803d";
-    statusEl.textContent = `✅ ${data.message} (${semesterDefault} • Kelas ${kelasDefault})`;
+    statusEl.textContent = `✅ ${data.message} (${semesterKirim} • Kelas ${kelasKirim})`;
     fileInput.value = "";
     if (typeof muatDataAdminStaf === "function") muatDataAdminStaf();
     if (typeof muatNilaiSiswa === "function") muatNilaiSiswa();
