@@ -40,7 +40,8 @@ function toggleModeEditAkun() {
 }
 
 async function muatPengumumanAdmin() {
-  if (user.role !== "admin" && user.role !== "staf") return;
+  const roleLower = String(user?.role || "").toLowerCase();
+  if (roleLower !== "admin" && roleLower !== "staf") return;
   const res = await fetch("/api/pengumuman");
   const data = await res.json();
   if (data.success) {
@@ -376,7 +377,7 @@ async function prosesImportExcel() {
 }
 
 async function muatNilaiSiswa() {
-  if (user.role !== "siswa") return;
+  if (String(user?.role || "").toLowerCase() !== "siswa") return;
   document.getElementById("panelSiswa").style.display = "block";
 
   const res = await fetch(`/api/siswa/nilai?nis=${encodeURIComponent(user.username)}`);
@@ -457,20 +458,26 @@ function isiDropdownFilterLeger(rows) {
 }
 
 async function muatDataAdminStaf() {
-  if (user.role !== "admin" && user.role !== "staf") return;
+  const roleLower = String(user?.role || "").toLowerCase();
+  if (roleLower !== "admin" && roleLower !== "staf") return;
   document.getElementById("panelAdminStaf").style.display = "block";
 
   const resLeger = await fetch("/api/admin/leger", { headers: { "X-Admin-User": user.username } });
   const dataLeger = await resLeger.json();
-  if (dataLeger.success) {
-    rawLeger = dataLeger.rows || [];
+  const rowsMasuk = Array.isArray(dataLeger?.rows) && dataLeger.rows.length > 0
+    ? dataLeger.rows
+    : (Array.isArray(dataLeger?.allRows) && dataLeger.allRows.length > 0
+      ? dataLeger.allRows
+      : (dataLeger?.rows || dataLeger?.allRows || dataLeger?.data || dataLeger?.items || dataLeger?.records || dataLeger?.nilai || []));
+  if (dataLeger?.success || Array.isArray(rowsMasuk)) {
+    rawLeger = rowsMasuk;
     window.rawLeger = rawLeger;
     isiDropdownFilterLeger(rawLeger);
     renderTierBsan();
     renderLegerDkn();
   }
 
-  if (user.role === "admin") {
+  if (String(user?.role || "").toLowerCase() === "admin") {
     document.getElementById("cardAkun").style.display = "block";
     const resUsers = await fetch("/api/admin/users", { headers: { "X-Admin-User": user.username } });
     const dataUsers = await resUsers.json();
@@ -531,9 +538,10 @@ function susunDataSiswaLeger(sumber, { sem = "semua", rombel = "semua", cari = "
       };
     }
 
-    const namaMapel = String(row.mapel || "").trim();
-    if (row.nilai !== null && row.nilai !== undefined && row.nilai !== "" && !isNaN(Number(row.nilai))) {
-      const angka = Number(row.nilai);
+    const namaMapel = String(row.mapel || "").trim().toUpperCase();
+    const rawNilai = row.nilai !== null && row.nilai !== undefined ? String(row.nilai).replace(",", ".").trim() : "";
+    if (rawNilai !== "" && !isNaN(Number(rawNilai))) {
+      const angka = Number(rawNilai);
       mapSiswa[groupKey].nilaiList.push(angka);
       if (namaMapel) {
         setMapel.add(namaMapel);
@@ -654,11 +662,12 @@ function renderTierBsan() {
 
   let { siswaList } = susunDataSiswaLeger(window.rawLeger || rawLeger, { sem, rombel, cari });
 
-  if (tierFilter !== "semua") {
+  const tf = String(tierFilter || "semua").toLowerCase();
+  if (tf !== "semua") {
     siswaList = siswaList.filter(s => {
-      if (tierFilter === "tier1") return s.rata !== null && s.rata >= 85;
-      if (tierFilter === "tier2") return s.rata !== null && s.rata >= 75 && s.rata < 85;
-      if (tierFilter === "tier3") return s.rata !== null && s.rata < 75;
+      if (tf.includes("tier1") || tf.includes("tier 1") || tf.includes("pintar")) return s.rata !== null && s.rata >= 85;
+      if (tf.includes("tier2") || tf.includes("tier 2") || tf.includes("sedang")) return s.rata !== null && s.rata >= 75 && s.rata < 85;
+      if (tf.includes("tier3") || tf.includes("tier 3") || tf.includes("bimbingan")) return s.rata !== null && s.rata < 75;
       return true;
     });
   }
