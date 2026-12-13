@@ -21,321 +21,295 @@
 </header>
 
 <div class="container">
-<button type="button" onclick="toggleSidebar()" class="btn btn-light btn-menu-mobile">☰ Menu</button>
+  <button type="button" onclick="toggleSidebar()" class="btn btn-light btn-menu-mobile">☰ Menu</button>
   <div class="app-shell">
- <button type="button" class="nav-item" data-menu="tier-bsan" data-roles="admin,staf" onclick="pilihMenu('tier-bsan')">📊 3 Tier &amp; BSAN</button>
-<button type="button" class="nav-item" data-menu="leger-dkn" data-roles="admin,staf" onclick="pilihMenu('leger-dkn')">🖨️ KAIH / Leger DKN</button>
-    <div class="sidebar-title">Menu Utama</div>
-    <button type="button" class="nav-item" data-menu="import-leger" data-roles="admin,staf" onclick="pilihMenu('import-leger')">📥 Import Excel Leger</button>
-    <button type="button" class="nav-item" data-menu="import-csv" data-roles="admin,staf" onclick="pilihMenu('import-csv')">📄 Impor Nilai CSV</button>
-    <button type="button" class="nav-item" data-menu="pengumuman" data-roles="admin,staf" onclick="pilihMenu('pengumuman')">📢 Pengumuman</button>
-    <button type="button" class="nav-item" data-menu="akun" data-roles="admin" onclick="pilihMenu('akun')">👥 Kelola Akun</button>
-    <button type="button" class="nav-item" data-menu="nilai-siswa" data-roles="siswa" onclick="pilihMenu('nilai-siswa')">📈 Nilai e-Rapor Saya</button>
+    <aside id="sidebarMenu" class="sidebar-menu">
+      <div class="sidebar-title">Leger &amp; Analisis</div>
+      <button type="button" class="nav-item" data-menu="tier-bsan" data-roles="admin,staf" onclick="pilihMenu('tier-bsan')">📊 3 Tier &amp; BSAN</button>
+      <button type="button" class="nav-item" data-menu="leger-dkn" data-roles="admin,staf" onclick="pilihMenu('leger-dkn')">🖨️ KAIH / Leger DKN</button>
 
-    <div class="sidebar-title">Akun</div>
-    <button type="button" class="nav-item" data-menu="password" data-roles="admin,staf,siswa,guru" onclick="pilihMenu('password')">🔑 Ganti Password</button>
-  </aside>
+      <div class="sidebar-title">Menu Utama</div>
+      <button type="button" class="nav-item" data-menu="import-leger" data-roles="admin,staf" onclick="pilihMenu('import-leger')">📥 Import Excel Leger</button>
+      <button type="button" class="nav-item" data-menu="import-csv" data-roles="admin,staf" onclick="pilihMenu('import-csv')">📄 Impor Nilai CSV</button>
+      <button type="button" class="nav-item" data-menu="pengumuman" data-roles="admin,staf" onclick="pilihMenu('pengumuman')">📢 Pengumuman</button>
+      <button type="button" class="nav-item" data-menu="akun" data-roles="admin" onclick="pilihMenu('akun')">👥 Kelola Akun</button>
+      <button type="button" class="nav-item" data-menu="nilai-siswa" data-roles="siswa" onclick="pilihMenu('nilai-siswa')">📈 Nilai e-Rapor Saya</button>
 
-  <main class="main-content">
-    
-  <!-- PANEL KHUSUS SISWA -->
-  <div id="panelSiswa" style="display:none;">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-        <div>
-          <h3 style="margin:0; color:#1e3a8a;">📈 Progres Ketercapaian Nilai e-Rapor</h3>
-          <small style="color:#64748b;">Pantau capaian kompetensi dan perkembangan nilai tiap semester.</small>
+      <div class="sidebar-title">Akun</div>
+      <button type="button" class="nav-item" data-menu="password" data-roles="admin,staf,siswa,guru" onclick="pilihMenu('password')">🔑 Ganti Password</button>
+    </aside>
+
+    <main class="main-content">
+      <!-- PANEL KHUSUS SISWA -->
+      <div id="panelSiswa" style="display:none;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <div>
+              <h3 style="margin:0; color:#1e3a8a;">📈 Progres Ketercapaian Nilai e-Rapor</h3>
+              <small style="color:#64748b;">Pantau capaian kompetensi dan perkembangan nilai tiap semester.</small>
+            </div>
+            <select id="filterSemester" onchange="renderNilaiSiswa()" style="width:210px;">
+              <option value="semua">Semua Semester</option>
+            </select>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-box"><strong id="siswaRata">-</strong><span>Rata-Rata Nilai</span></div>
+            <div class="stat-box"><strong id="siswaJmlMapel">0</strong><span>Mata Pelajaran Dinilai</span></div>
+            <div class="stat-box"><strong id="siswaTertinggi">-</strong><span>Nilai Tertinggi</span></div>
+          </div>
+
+          <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Mata Pelajaran</th>
+                  <th style="width:140px;">Nilai &amp; Progres</th>
+                  <th>Predikat</th>
+                  <th>Deskripsi Ketercapaian Kompetensi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyNilaiSiswa">
+                <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data nilai e-Rapor...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <select id="filterSemester" onchange="renderNilaiSiswa()" style="width:210px;">
-          <option value="semua">Semua Semester</option>
-        </select>
       </div>
 
-      <div class="stat-row">
-        <div class="stat-box"><strong id="siswaRata">-</strong><span>Rata-Rata Nilai</span></div>
-        <div class="stat-box"><strong id="siswaJmlMapel">0</strong><span>Mata Pelajaran Dinilai</span></div>
-        <div class="stat-box"><strong id="siswaTertinggi">-</strong><span>Nilai Tertinggi</span></div>
+      <!-- PANEL ADMIN & STAF -->
+      <div id="panelAdminStaf" style="display:none;">
+        <!-- 1A. 3 TIER & BSAN -->
+        <div class="card" id="cardTierBsan">
+          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0; color:#1e3a8a;">📊 Analisis 3 Tier &amp; BSAN</h3>
+              <small style="color:#64748b;">Rekap sebaran pencapaian Tier 1, Tier 2, Tier 3 dan catatan evaluasi akademik.</small>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <select id="tierSemester" onchange="renderTierBsan()" style="width:200px;">
+              <option value="semua">Semua Tahun / Semester</option>
+            </select>
+            <select id="tierRombel" onchange="renderTierBsan()" style="width:180px;">
+              <option value="semua">Semua Rombel</option>
+            </select>
+            <input id="tierCari" oninput="renderTierBsan()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
+            <select id="tierFilter" onchange="renderTierBsan()" style="width:210px;">
+              <option value="semua">Semua Siswa (3 Tier)</option>
+              <option value="tier1">Tier 1: Pintar (≥ 85,0)</option>
+              <option value="tier2">Tier 2: Sedang (75,0 – 84,9)</option>
+              <option value="tier3">Tier 3: Bimbingan Khusus (&lt; 75,0)</option>
+            </select>
+          </div>
+          <div id="headerPeriodeTier" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
+            Tahun &amp; Semester: Semua Tahun / Semester • Rombel: Semua Rombel
+          </div>
+          <div id="panelGrafikTier" style="margin-bottom:12px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:13.5px; color:#1e3a8a;">📊 Grafik Sebaran Pencapaian 3 Tier Akademik</strong>
+              <span id="ringkasanAngkaTier" style="font-size:12.5px; font-weight:600; color:#334155;">Memuat rekap tier...</span>
+            </div>
+            <canvas id="canvasGrafikTier" width="900" height="200" style="width:100%; max-height:220px; display:block; background:#fff; border-radius:6px;"></canvas>
+            <div id="catatanAnalisisTier" style="margin-top:10px; padding:10px 12px; background:#ffffff; border:1px dashed #cbd5e1; border-radius:6px; font-size:12.5px; color:#334155;">
+              Menunggu data nilai untuk analisis sebaran 3 Tier...
+            </div>
+          </div>
+          <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>Rombel</th>
+                  <th>Rata-Rata</th>
+                  <th>Tier</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyTierBsan">
+                <tr><td colspan="7" style="text-align:center; color:#64748b;">Memuat data 3 Tier &amp; BSAN...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1B. KAIH / LEGER DKN (NAMA MAPEL BERJAJAR KE SAMPING, URUT NIS) -->
+        <div class="card" id="cardLegerDkn" style="display:none;">
+          <div id="kopPrintLeger" style="display:none; text-align:center; margin-bottom:14px; border-bottom:2px solid #000; padding-bottom:8px;">
+            <h3 style="margin:0;">LEGER DKN / KAIH NILAI E-RAPOR (URUT NIS)</h3>
+            <p style="margin:2px 0 0; font-size:12pt;">UPTD SMP NEGERI 1 TRAGAH • NPSN: 20531200</p>
+            <p id="subKopPrint" style="margin:2px 0 0; font-size:10.5pt;"></p>
+          </div>
+          <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0; color:#1e3a8a;">🖨️ KAIH / Leger DKN (Urut NIS • Mapel Berjajar)</h3>
+              <small style="color:#64748b;">Menampilkan nilai tiap mata pelajaran membentang ke samping per siswa, tersusun urut NIS.</small>
+            </div>
+            <button onclick="cetakLeger()" class="btn btn-dark">🖨️ Cetak / Simpan PDF Leger</button>
+          </div>
+          <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <select id="dknSemester" onchange="renderLegerDkn()" style="width:200px;">
+              <option value="semua">Semua Tahun / Semester</option>
+            </select>
+            <select id="dknRombel" onchange="renderLegerDkn()" style="width:180px;">
+              <option value="semua">Semua Rombel (Urut NIS)</option>
+            </select>
+            <input id="dknCari" oninput="renderLegerDkn()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
+          </div>
+          <div id="headerPeriodeDkn" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
+            Tahun &amp; Semester: Semua Tahun / Semester • Rombel: Semua Rombel • Urut NIS
+          </div>
+          <div id="wrapLegerDkn" style="overflow-x:auto; max-height:480px; border:1px solid #e2e8f0; border-radius:8px;">
+            <table>
+              <thead id="theadLegerDkn">
+                <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rombel</th><th>Rata-Rata</th></tr>
+              </thead>
+              <tbody id="tbodyLegerDkn">
+                <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data leger DKN...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. IMPOR NILAI E-RAPOR - BISA DIAKSES ADMIN & STAF -->
+        <div class="card" id="cardImport">
+          <h3 style="margin:0 0 6px; color:#1e3a8a;">📥 Impor Ketercapaian Nilai e-Rapor (CSV / Excel)</h3>
+          <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
+            Tempel data rekap nilai dari Excel/e-Rapor dengan format dipisah titik koma (<code>;</code>) atau koma (<code>,</code>):<br>
+            <strong>NIS ; Semester ; Mata Pelajaran ; Nilai ; Predikat ; Deskripsi Ketercapaian</strong>
+          </p>
+          <textarea id="csvNilai" rows="4" placeholder="Contoh:&#10;6112;2026/2027 Gasal;Matematika;86;B;Mampu menyelesaikan persamaan linear dengan baik.&#10;6112;2026/2027 Gasal;IPA;88;B;Sangat baik dalam memahami sistem organ manusia."></textarea>
+          <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
+            <button onclick="imporNilaiCSV()" class="btn btn-green">Unggah &amp; Simpan Nilai ke Portal</button>
+            <span id="msgImport" style="font-size:13px; font-weight:600;"></span>
+          </div>
+        </div>
+
+        <!-- KELOLA PENGUMUMAN & BERITA (ADMIN & STAF) -->
+        <div class="card" id="cardPengumuman">
+          <h3 style="margin:0 0 6px; color:#1e3a8a;">📢 Kelola Pengumuman &amp; Berita Sekolah</h3>
+          <p style="margin:0 0 12px; font-size:13px; color:#64748b;">Info yang disimpan otomatis tampil di halaman depan website sekolah.</p>
+
+          <input type="hidden" id="editPengumumanId">
+          <div class="grid-form">
+            <input id="inpJudulInfo" type="text" placeholder="Judul Pengumuman / Berita" style="grid-column: span 2;">
+            <select id="inpKategoriInfo">
+              <option value="Pengumuman">Pengumuman</option>
+              <option value="Akademik">Akademik</option>
+              <option value="Kegiatan">Kegiatan</option>
+              <option value="PPDB / SPMB">PPDB / SPMB</option>
+            </select>
+          </div>
+          <textarea id="inpIsiInfo" rows="3" placeholder="Tulis isi pengumuman atau berita sekolah di sini..." style="margin-bottom:10px;"></textarea>
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:16px;">
+            <button id="btnSimpanInfo" onclick="simpanPengumuman()" class="btn btn-primary">Terbitkan Pengumuman</button>
+            <button id="btnBatalEditInfo" onclick="resetFormPengumuman()" class="btn btn-light" style="display:none;">Batal Edit</button>
+          </div>
+
+          <div style="overflow-x:auto; max-height:280px; border:1px solid #e2e8f0; border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>Judul &amp; Ringkasan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPengumuman">
+                <tr><td colspan="4" style="text-align:center; color:#64748b;">Memuat daftar pengumuman...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- IMPORT LEGER EXCEL E-RAPOR (ADMIN & STAF) -->
+        <div class="card" id="cardImportLeger" style="border-top: 4px solid #16a34a;">
+          <h3 style="margin:0 0 6px; color:#15803d;">📥 Import Leger Nilai e-Rapor (Excel .xlsx / .xls)</h3>
+          <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
+            Unggah langsung file leger unduhan e-Rapor (contoh: <code>f_leger_7A.xlsx</code>). Sistem otomatis membaca kelas, semester, NIS, dan seluruh nilai mapel tanpa menggandakan data lama.
+          </p>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input type="file" id="fileLegerExcel" accept=".xlsx,.xls,.csv" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
+            <button onclick="prosesImportExcel()" id="btnImportExcel" class="btn" style="background:#16a34a; color:#fff; font-weight:700; padding:10px 18px;">
+              Unggah &amp; Simpan ke Database
+            </button>
+          </div>
+          <div id="statusImportExcel" style="margin-top:10px; font-size:13.5px; font-weight:600; color:#1e3a8a;"></div>
+        </div>
+
+        <!-- 3. KELOLA AKUN (KHUSUS ADMIN UTAMA SAJA + KUNCI PENGAMAN) -->
+        <div class="card" id="cardAkun" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0; color:#1e3a8a;">👥 Data Seluruh Akun Terdaftar</h3>
+              <span id="statAkun" style="font-weight:700; color:#0284c7; font-size:13.5px;"></span>
+            </div>
+            <button id="btnToggleAksi" onclick="toggleModeEditAkun()" class="btn btn-light" style="border:1px solid #cbd5e1;">
+              🔒 Tombol Reset/Hapus Terkunci (Klik untuk Buka)
+            </button>
+          </div>
+
+          <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px;">
+            <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#1e3a8a;">+ Tambah Siswa / Guru / Staf Baru</div>
+            <div class="grid-form">
+              <input id="addUser" type="text" placeholder="NIS / NIP">
+              <input id="addNama" type="text" placeholder="Nama Lengkap">
+              <select id="addRole">
+                <option value="siswa">Siswa</option>
+                <option value="guru">Guru</option>
+                <option value="staf">Staf / TU</option>
+              </select>
+              <input id="addKelas" type="text" placeholder="Kelas / Jabatan">
+            </div>
+            <button onclick="tambahAkun()" class="btn btn-primary">Simpan Akun Baru</button>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+            <input id="cari" oninput="renderTabel()" type="text" placeholder="Cari nama, NIS/NIP, atau kelas..." style="flex:1; min-width:220px;">
+            <select id="filterRole" onchange="renderTabel()" style="width:170px;">
+              <option value="semua">Semua Role</option>
+              <option value="siswa">Siswa</option>
+              <option value="guru">Guru</option>
+              <option value="staf">Staf / TU</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS / NIP</th>
+                  <th>Nama Lengkap</th>
+                  <th>Role</th>
+                  <th>Kelas / Jabatan</th>
+                  <th id="thAksi" style="display:none;">Aksi (Hati-hati)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:8px;">
-        <table>
-          <thead>
-            <tr>
-              <th>Semester</th>
-              <th>Mata Pelajaran</th>
-              <th style="width:140px;">Nilai &amp; Progres</th>
-              <th>Predikat</th>
-              <th>Deskripsi Ketercapaian Kompetensi</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyNilaiSiswa">
-            <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data nilai e-Rapor...</td></tr>
-          </tbody>
-        </table>
+      <!-- PANEL GANTI PASSWORD (SEMUA USER) -->
+      <div class="card" id="cardPassword" style="max-width:460px;">
+        <h3 style="margin:0 0 12px; color:#1e3a8a;">🔑 Ganti Password Akun</h3>
+        <input id="oldPass" type="password" placeholder="Password Lama" style="margin-bottom:10px;">
+        <input id="newPass" type="password" placeholder="Password Baru (minimal 6 karakter)" style="margin-bottom:10px;">
+        <div id="msgPass" style="font-size:13px; margin-bottom:10px;"></div>
+        <button onclick="gantiPassword()" class="btn btn-green">Simpan Password Baru</button>
       </div>
-    </div>
-  </div>
-
-  <!-- PANEL ADMIN & STAF -->
-  <!-- 1A. 3 TIER & BSAN -->
-<div class="card" id="cardTierBsan">
-  <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-    <div>
-      <h3 style="margin:0; color:#1e3a8a;">📊 Analisis 3 Tier &amp; BSAN</h3>
-      <small style="color:#64748b;">Rekap sebaran pencapaian Tier 1, Tier 2, Tier 3 dan catatan evaluasi akademik.</small>
-    </div>
-  </div>
-  <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-    <select id="tierSemester" onchange="renderTierBsan()" style="width:200px;">
-      <option value="semua">Semua Tahun / Semester</option>
-    </select>
-    <select id="tierRombel" onchange="renderTierBsan()" style="width:180px;">
-      <option value="semua">Semua Rombel</option>
-    </select>
-    <input id="tierCari" oninput="renderTierBsan()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
-    <select id="tierFilter" onchange="renderTierBsan()" style="width:210px;">
-      <option value="semua">Semua Siswa (3 Tier)</option>
-      <option value="tier1">Tier 1: Pintar (≥ 85,0)</option>
-      <option value="tier2">Tier 2: Sedang (75,0 – 84,9)</option>
-      <option value="tier3">Tier 3: Bimbingan Khusus (&lt; 75,0)</option>
-    </select>
-  </div>
-  <div id="headerPeriodeTier" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
-    Tahun &amp; Semester: Semua Tahun / Semester • Rombel: Semua Rombel
-  </div>
-  <div id="panelGrafikTier" style="margin-bottom:12px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-      <strong style="font-size:13.5px; color:#1e3a8a;">📊 Grafik Sebaran Pencapaian 3 Tier Akademik</strong>
-      <span id="ringkasanAngkaTier" style="font-size:12.5px; font-weight:600; color:#334155;">Memuat rekap tier...</span>
-    </div>
-    <canvas id="canvasGrafikTier" width="900" height="200" style="width:100%; max-height:220px; display:block; background:#fff; border-radius:6px;"></canvas>
-    <div id="catatanAnalisisTier" style="margin-top:10px; padding:10px 12px; background:#ffffff; border:1px dashed #cbd5e1; border-radius:6px; font-size:12.5px; color:#334155;">
-      Menunggu data nilai untuk analisis sebaran 3 Tier...
-    </div>
-  </div>
-  <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
-    <table>
-      <thead>
-        <tr>
-          <th>No</th>
-          <th>NIS</th>
-          <th>Nama Siswa</th>
-          <th>Rombel</th>
-          <th>Rata-Rata</th>
-          <th>Tier</th>
-          <th>Keterangan</th>
-        </tr>
-      </thead>
-      <tbody id="tbodyTierBsan">
-        <tr><td colspan="7" style="text-align:center; color:#64748b;">Memuat data 3 Tier &amp; BSAN...</td></tr>
-      </tbody>
-    </table>
+    </main>
   </div>
 </div>
 
-<!-- 1B. KAIH / LEGER DKN (NAMA MAPEL BERJAJAR KE SAMPING, URUT NIS) -->
-<div class="card" id="cardLegerDkn" style="display:none;">
-  <div id="kopPrintLeger" style="display:none; text-align:center; margin-bottom:14px; border-bottom:2px solid #000; padding-bottom:8px;">
-    <h3 style="margin:0;">LEGER DKN / KAIH NILAI E-RAPOR (URUT NIS)</h3>
-    <p style="margin:2px 0 0; font-size:12pt;">UPTD SMP NEGERI 1 TRAGAH • NPSN: 20531200</p>
-    <p id="subKopPrint" style="margin:2px 0 0; font-size:10.5pt;"></p>
-  </div>
-  <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-    <div>
-      <h3 style="margin:0; color:#1e3a8a;">🖨️ KAIH / Leger DKN (Urut NIS • Mapel Berjajar)</h3>
-      <small style="color:#64748b;">Menampilkan nilai tiap mata pelajaran membentang ke samping per siswa, tersusun urut NIS.</small>
-    </div>
-    <button onclick="cetakLeger()" class="btn btn-dark">🖨️ Cetak / Simpan PDF Leger</button>
-  </div>
-  <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-    <select id="dknSemester" onchange="renderLegerDkn()" style="width:200px;">
-      <option value="semua">Semua Tahun / Semester</option>
-    </select>
-    <select id="dknRombel" onchange="renderLegerDkn()" style="width:180px;">
-      <option value="semua">Semua Rombel (Urut NIS)</option>
-    </select>
-    <input id="dknCari" oninput="renderLegerDkn()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
-  </div>
-  <div id="headerPeriodeDkn" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
-    Tahun &amp; Semester: Semua Tahun / Semester • Rombel: Semua Rombel • Urut NIS
-  </div>
-  <div id="wrapLegerDkn" style="overflow-x:auto; max-height:480px; border:1px solid #e2e8f0; border-radius:8px;">
-    <table>
-      <thead id="theadLegerDkn">
-        <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rombel</th><th>Rata-Rata</th></tr>
-      </thead>
-      <tbody id="tbodyLegerDkn">
-        <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data leger DKN...</td></tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-      <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-        <select id="legerSemester" onchange="renderLeger()" style="width:200px;">
-          <option value="semua">Semua Semester</option>
-        </select>
-        <select id="legerRombel" onchange="renderLeger()" style="width:180px;">
-          <option value="semua">Semua Rombel (Urut NIS)</option>
-        </select>
-        <input id="legerCari" oninput="renderLeger()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
-        <select id="legerUrutan" onchange="renderLeger()" style="width:210px;">
-          <option value="nis">Urut NIS (Buku Induk)</option>
-          <option value="rata_desc">Urut Rata-Rata (Tertinggi → Terendah)</option>
-          <option value="rata_asc">Urut Rata-Rata (Terendah → Tertinggi)</option>
-        </select>
-        
-        <select id="legerTier" onchange="renderLeger()" style="width:210px;">
-          <option value="semua">Semua Siswa (3 Tier)</option>
-          <option value="tier1">Tier 1: Pintar (≥ 85,0)</option>
-          <option value="tier2">Tier 2: Sedang (75,0 – 84,9)</option>
-          <option value="tier3">Tier 3: Bimbingan Khusus (&lt; 75,0)</option>
-</select>
-      </div>
-
-      <div id="wrapLeger" style="overflow-x:auto; max-height:460px; border:1px solid #e2e8f0; border-radius:8px;">
-        <table>
-          <thead id="theadLeger">
-            <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rombel</th><th>Nilai</th></tr>
-          </thead>
-          <tbody id="tbodyLeger">
-            <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data leger...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 2. IMPOR NILAI E-RAPOR - BISA DIAKSES ADMIN & STAF -->
-    <div class="card" id="cardImport">
-      <h3 style="margin:0 0 6px; color:#1e3a8a;">📥 Impor Ketercapaian Nilai e-Rapor (CSV / Excel)</h3>
-      <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
-        Tempel data rekap nilai dari Excel/e-Rapor dengan format dipisah titik koma (<code>;</code>) atau koma (<code>,</code>):<br>
-        <strong>NIS ; Semester ; Mata Pelajaran ; Nilai ; Predikat ; Deskripsi Ketercapaian</strong>
-      </p>
-      <textarea id="csvNilai" rows="4" placeholder="Contoh:&#10;6112;2026/2027 Gasal;Matematika;86;B;Mampu menyelesaikan persamaan linear dengan baik.&#10;6112;2026/2027 Gasal;IPA;88;B;Sangat baik dalam memahami sistem organ manusia."></textarea>
-      <div style="margin-top:10px; display:flex; gap:10px; align-items:center;">
-        <button onclick="imporNilaiCSV()" class="btn btn-green">Unggah &amp; Simpan Nilai ke Portal</button>
-        <span id="msgImport" style="font-size:13px; font-weight:600;"></span>
-      </div>
-    </div>
-
-    <!-- KELOLA PENGUMUMAN & BERITA (ADMIN & STAF) -->
-  <div class="card" id="cardPengumuman">
-    <h3 style="margin:0 0 6px; color:#1e3a8a;">📢 Kelola Pengumuman &amp; Berita Sekolah</h3>
-    <p style="margin:0 0 12px; font-size:13px; color:#64748b;">Info yang disimpan otomatis tampil di halaman depan website sekolah.</p>
-
-    <input type="hidden" id="editPengumumanId">
-    <div class="grid-form">
-      <input id="inpJudulInfo" type="text" placeholder="Judul Pengumuman / Berita" style="grid-column: span 2;">
-      <select id="inpKategoriInfo">
-        <option value="Pengumuman">Pengumuman</option>
-        <option value="Akademik">Akademik</option>
-        <option value="Kegiatan">Kegiatan</option>
-        <option value="PPDB / SPMB">PPDB / SPMB</option>
-      </select>
-    </div>
-    <textarea id="inpIsiInfo" rows="3" placeholder="Tulis isi pengumuman atau berita sekolah di sini..." style="margin-bottom:10px;"></textarea>
-    <div style="display:flex; gap:8px; align-items:center; margin-bottom:16px;">
-      <button id="btnSimpanInfo" onclick="simpanPengumuman()" class="btn btn-primary">Terbitkan Pengumuman</button>
-      <button id="btnBatalEditInfo" onclick="resetFormPengumuman()" class="btn btn-light" style="display:none;">Batal Edit</button>
-    </div>
-
-    <div style="overflow-x:auto; max-height:280px; border:1px solid #e2e8f0; border-radius:8px;">
-      <table>
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Kategori</th>
-            <th>Judul &amp; Ringkasan</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyPengumuman">
-          <tr><td colspan="4" style="text-align:center; color:#64748b;">Memuat daftar pengumuman...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-    <!-- IMPORT LEGER EXCEL E-RAPOR (ADMIN & STAF) -->
-    <div class="card" id="cardImportLeger" style="border-top: 4px solid #16a34a;">
-      <h3 style="margin:0 0 6px; color:#15803d;">📥 Import Leger Nilai e-Rapor (Excel .xlsx / .xls)</h3>
-      <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
-        Unggah langsung file leger unduhan e-Rapor (contoh: <code>f_leger_7A.xlsx</code>). Sistem otomatis membaca kelas, semester, NIS, dan seluruh nilai mapel tanpa menggandakan data lama.
-      </p>
-
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-        <input type="file" id="fileLegerExcel" accept=".xlsx,.xls,.csv" style="padding:8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
-        <button onclick="prosesImportExcel()" id="btnImportExcel" class="btn" style="background:#16a34a; color:#fff; font-weight:700; padding:10px 18px;">
-          Unggah &amp; Simpan ke Database
-        </button>
-      </div>
-      <div id="statusImportExcel" style="margin-top:10px; font-size:13.5px; font-weight:600; color:#1e3a8a;"></div>
-    </div>
-    <!-- 3. KELOLA AKUN (KHUSUS ADMIN UTAMA SAJA + KUNCI PENGAMAN) -->
-    <div class="card" id="cardAkun" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <div>
-          <h3 style="margin:0; color:#1e3a8a;">👥 Data Seluruh Akun Terdaftar</h3>
-          <span id="statAkun" style="font-weight:700; color:#0284c7; font-size:13.5px;"></span>
-        </div>
-        <button id="btnToggleAksi" onclick="toggleModeEditAkun()" class="btn btn-light" style="border:1px solid #cbd5e1;">
-          🔒 Tombol Reset/Hapus Terkunci (Klik untuk Buka)
-        </button>
-      </div>
-
-      <div style="background:#f8fafc; padding:14px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:16px;">
-        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:#1e3a8a;">+ Tambah Siswa / Guru / Staf Baru</div>
-        <div class="grid-form">
-          <input id="addUser" type="text" placeholder="NIS / NIP">
-          <input id="addNama" type="text" placeholder="Nama Lengkap">
-          <select id="addRole">
-            <option value="siswa">Siswa</option>
-            <option value="guru">Guru</option>
-            <option value="staf">Staf / TU</option>
-          </select>
-          <input id="addKelas" type="text" placeholder="Kelas / Jabatan">
-        </div>
-        <button onclick="tambahAkun()" class="btn btn-primary">Simpan Akun Baru</button>
-      </div>
-
-      <div style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
-        <input id="cari" oninput="renderTabel()" type="text" placeholder="Cari nama, NIS/NIP, atau kelas..." style="flex:1; min-width:220px;">
-        <select id="filterRole" onchange="renderTabel()" style="width:170px;">
-          <option value="semua">Semua Role</option>
-          <option value="siswa">Siswa</option>
-          <option value="guru">Guru</option>
-          <option value="staf">Staf / TU</option>
-          <option value="admin">Admin</option>
-        </select>
-      </div>
-
-      <div style="overflow-x:auto; max-height:420px; border:1px solid #e2e8f0; border-radius:8px;">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>NIS / NIP</th>
-              <th>Nama Lengkap</th>
-              <th>Role</th>
-              <th>Kelas / Jabatan</th>
-              <th id="thAksi" style="display:none;">Aksi (Hati-hati)</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- PANEL GANTI PASSWORD (SEMUA USER) -->
-  <div class="card" id="cardPassword" style="max-width:460px;">
-    <h3 style="margin:0 0 12px; color:#1e3a8a;">🔑 Ganti Password Akun</h3>
-    <input id="oldPass" type="password" placeholder="Password Lama" style="margin-bottom:10px;">
-    <input id="newPass" type="password" placeholder="Password Baru (minimal 6 karakter)" style="margin-bottom:10px;">
-    <div id="msgPass" style="font-size:13px; margin-bottom:10px;"></div>
-    <button onclick="gantiPassword()" class="btn btn-green">Simpan Password Baru</button>
-  </div>
-</div>
 <script src="/dashboard.js"></script>
-
-    </body>
+</body>
 </html>
