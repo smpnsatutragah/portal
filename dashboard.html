@@ -23,7 +23,8 @@
 <div class="container">
 <button type="button" onclick="toggleSidebar()" class="btn btn-light btn-menu-mobile">☰ Menu</button>
   <div class="app-shell">
-  <aside id="sidebarMenu" class="sidebar-menu">
+ <button type="button" class="nav-item" data-menu="tier-bsan" data-roles="admin,staf" onclick="pilihMenu('tier-bsan')">📊 3 Tier &amp; BSAN</button>
+<button type="button" class="nav-item" data-menu="leger-dkn" data-roles="admin,staf" onclick="pilihMenu('leger-dkn')">🖨️ KAIH / Leger DKN</button>
     <div class="sidebar-title">Menu Utama</div>
     <button type="button" class="nav-item" data-menu="leger" data-roles="admin,staf" onclick="pilihMenu('leger')">🖨️ Leger &amp; 3 Tier</button>
     <button type="button" class="nav-item" data-menu="import-leger" data-roles="admin,staf" onclick="pilihMenu('import-leger')">📥 Import Excel Leger</button>
