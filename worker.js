@@ -138,7 +138,7 @@ export default {
       }
     }
 
-    // 8. API ADMIN & STAF: Ambil Leger Nilai Seluruh Rombel (Urut NIS)
+// 8. API ADMIN & STAF: Ambil Leger Nilai Seluruh Rombel (Urut NIS)
     if (url.pathname === "/api/admin/leger" && request.method === "GET") {
       const adminKey = request.headers.get("X-Admin-User");
       const cek = await env.DB.prepare("SELECT role FROM users WHERE username = ?").bind(adminKey || "").first();
@@ -149,6 +149,7 @@ export default {
         const semesterFilter = (url.searchParams.get("semester") || "").trim();
         const rombelFilter = (url.searchParams.get("rombel") || url.searchParams.get("kelas") || "").trim();
 
+        // 1. Baca seluruh nilai & data siswa terlebih dahulu tanpa filter
         const { results } = await env.DB.prepare(`
           WITH semua_nilai AS (
             SELECT
@@ -192,12 +193,34 @@ export default {
           FROM semua_nis sn
           LEFT JOIN siswa_akun sa ON sn.nis = sa.nis
           LEFT JOIN semua_nilai n ON sn.nis = n.nis
-          WHERE (? = '' OR COALESCE(n.semester, '') = ?)
-            AND (? = '' OR COALESCE(sa.kelas_jabatan, n.kelas, '') = ?)
           ORDER BY CAST(sn.nis AS INTEGER) ASC, sn.nis ASC, n.mapel ASC
-        `).bind(semesterFilter, semesterFilter, rombelFilter, rombelFilter).all();
+        `).all();
 
-        return Response.json({ success: true, rows: results });
+        const allRows = results || [];
+
+        // 2. Kumpulkan seluruh opsi semester & rombel dari data lengkap
+        const semuaSemester = [...new Set(
+          allRows.map(r => String(r.semester || "").trim()).filter(Boolean)
+        )];
+        const semuaRombel = [...new Set(
+          allRows.map(r => String(r.rombel || "").trim()).filter(Boolean)
+        )];
+
+        // 3. Terapkan filter setelah seluruh data dibaca
+        const filteredRows = allRows.filter(r => {
+          const cocokSemester = !semesterFilter || String(r.semester || "").trim() === semesterFilter;
+          const cocokRombel = !rombelFilter || String(r.rombel || "").trim() === rombelFilter;
+          return cocokSemester && cocokRombel;
+        });
+
+        return Response.json({
+          success: true,
+          rows: filteredRows,
+          allRows,
+          totalAllRows: allRows.length,
+          semuaSemester,
+          semuaRombel
+        });
       } catch (e) {
         return Response.json({ success: false, message: "Gagal memuat leger: " + e.message }, { status: 500 });
       }
