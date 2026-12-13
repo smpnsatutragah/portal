@@ -1,10 +1,19 @@
 const user = JSON.parse(localStorage.getItem("spenstra_user") || "null");
-if (!user) {
+if (!user || !user.username) {
   alert("Silakan login terlebih dahulu di halaman utama!");
   window.location.href = "/";
 }
 
-document.getElementById("infoUser").textContent = `${user.nama_lengkap} (${user.role.toUpperCase()} • ${user.kelas_jabatan || "-"})`;
+function perbaruiInfoUser() {
+  const el = document.getElementById("infoUser");
+  if (!el || !user) return;
+  const nama = user.nama_lengkap || user.username || "-";
+  const roleLabel = String(user.role || "USER").toUpperCase();
+  const kelasLabel = user.kelas_jabatan || "-";
+  el.textContent = `${nama} (${roleLabel} • ${kelasLabel})`;
+}
+
+perbaruiInfoUser();
 
 let daftarUsers = [];
 let daftarNilai = [];
@@ -108,7 +117,48 @@ async function hapusPengumuman(id) {
   if (data.success) muatPengumumanAdmin();
 }
 
+const MAPEL_BAKU = ["PAI", "PKN", "BIN", "BIG", "MAT", "IPA", "IPS", "SBP", "PJK", "TIK", "MDR"];
+const KOLOM_NON_MAPEL = new Set([
+  "NO", "NAMA", "NAMA SISWA", "NAMA_SISWA", "NISN", "NIS",
+  "KELAS", "ROMBEL", "ROMBLE", "SEMESTER", "TP", "TAHUN PELAJARAN",
+  "SAKIT", "IZIN", "ALPA", "S", "I", "A", "KETIDAKHADIRAN",
+  "EKSTRAKURIKULER", "EKSTRA KURIKULER", "EKSKUL",
+  "KETERANGAN MAPEL", "KETERANGAN MAPEL :", "RATA-RATA", "RATA RATA", "JUMLAH", "RANK", "PERINGKAT", ""
+]);
+
+function deteksiBarisHeaderLeger(rows) {
+  for (let r = 0; r < rows.length; r++) {
+    const row = (rows[r] || []).map(v => String(v || "").trim().toUpperCase());
+    const punyaNisAtauNama = row.includes("NIS") || row.includes("NAMA") || row.includes("NAMA SISWA");
+    const punyaMapel = row.some(v => MAPEL_BAKU.includes(v));
+    if (punyaNisAtauNama && punyaMapel) {
+      return r;
+    }
+  }
+  return -1;
+}
+
 function ekstrakTahunDanSemester(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase());
+    const idxSem = headers.findIndex(h => ["SEMESTER", "TP", "TAHUN PELAJARAN"].includes(h));
+    if (idxSem >= 0) {
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const val = String(rows[r]?.[idxSem] || "").trim();
+        if (val) {
+          const m = val.match(/(\d{4}\s*\/\s*\d{4})\s*(?:[-–—]|\s+)?(GANJIL|GENAP|GASAL|SEMESTER\s*[12I]+)?/i);
+          if (m) {
+            const tahun = m[1].replace(/\s+/g, "");
+            const sem = m[2] ? m[2].toUpperCase().replace(/\s+/g, " ") : "";
+            return sem ? `${tahun} ${sem}` : tahun;
+          }
+          return val;
+        }
+      }
+    }
+  }
+
   const kandidat = [
     rows?.[0]?.[0],
     rows?.[0]?.[1],
@@ -131,10 +181,22 @@ function ekstrakTahunDanSemester(rows) {
     return sem ? `${tahun} ${sem}` : tahun;
   }
 
-  return kandidat[0] || "2026/2027 GANJIL";
+  return kandidat[0] || "2024/2025 GENAP";
 }
 
 function ekstrakRombelC3(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase());
+    const idxKelas = headers.findIndex(h => ["KELAS", "ROMBEL", "ROMBLE"].includes(h));
+    if (idxKelas >= 0) {
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const val = String(rows[r]?.[idxKelas] || "").trim();
+        if (val) return val.replace(/^kelas\s*:?\s*/i, "").trim();
+      }
+    }
+  }
+
   const c3 = String(rows?.[2]?.[2] || "").replace(/^:\s*/, "").trim();
   if (c3 && !/^kelas$/i.test(c3)) {
     return c3.replace(/^kelas\s*:?\s*/i, "").trim();
@@ -145,14 +207,14 @@ function ekstrakRombelC3(rows) {
     .find(v => v && !/^kelas$/i.test(v));
   if (sekitarC3) return sekitarC3;
 
-  for (let r = 0; r < Math.min(rows.length, 5); r++) {
+  for (let r = 0; r < Math.min(rows.length, 6); r++) {
     for (let c = 0; c < Math.min((rows[r] || []).length, 6); c++) {
       const sel = String(rows[r][c] || "").trim();
-      const matchInline = sel.match(/^(?:kelas|rombel)\s*:?\s*(.+)$/i);
+      const matchInline = sel.match(/^(?:kelas|rombel|romble)\s*:?\s*(.+)$/i);
       if (matchInline && matchInline[1].trim()) {
         return matchInline[1].trim();
       }
-      if (/^(?:kelas|rombel)\s*:?$/i.test(sel)) {
+      if (/^(?:kelas|rombel|romble)\s*:?$/i.test(sel)) {
         const kanan = String(rows[r][c + 1] || "").replace(/^:\s*/, "").trim();
         if (kanan) return kanan;
       }
@@ -163,7 +225,23 @@ function ekstrakRombelC3(rows) {
 }
 
 function bacaKolomMapelAsli(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
   const mapelCols = [];
+
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim());
+    headers.forEach((h, col) => {
+      const upper = h.toUpperCase().replace(/\s+/g, " ").trim();
+      if (!upper) return;
+      if (/ketidakhadiran|sakit|izin|alpa|ekstrakurikuler|ekstra\s*kurikuler|keterangan\s*mapel/i.test(upper)) {
+        return;
+      }
+      if (KOLOM_NON_MAPEL.has(upper)) return;
+      mapelCols.push({ col, namaMapel: upper });
+    });
+    return mapelCols;
+  }
+
   for (let col = 4; col <= 24; col++) {
     const gabunganHeader = [rows[4]?.[col], rows[5]?.[col], rows[6]?.[col]]
       .map(v => String(v || "").trim())
@@ -181,7 +259,7 @@ function bacaKolomMapelAsli(rows) {
 
     mapelCols.push({
       col,
-      namaMapel: gabunganHeader
+      namaMapel: gabunganHeader.toUpperCase()
     });
   }
   return mapelCols;
@@ -207,21 +285,35 @@ async function prosesImportExcel() {
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
 
-    const semester = ekstrakTahunDanSemester(rows);
-    const kelas = ekstrakRombelC3(rows);
+    const headerIdx = deteksiBarisHeaderLeger(rows);
+    const headers = headerIdx >= 0 ? (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase()) : [];
+
+    const idxNis = headerIdx >= 0 ? headers.findIndex(h => h === "NIS") : 3;
+    const idxNama = headerIdx >= 0 ? headers.findIndex(h => ["NAMA", "NAMA SISWA", "NAMA_SISWA"].includes(h)) : 1;
+    const idxKelas = headerIdx >= 0 ? headers.findIndex(h => ["KELAS", "ROMBEL", "ROMBLE"].includes(h)) : -1;
+    const idxSemester = headerIdx >= 0 ? headers.findIndex(h => ["SEMESTER", "TP", "TAHUN PELAJARAN"].includes(h)) : -1;
+
+    const semesterDefault = ekstrakTahunDanSemester(rows);
+    const kelasDefault = ekstrakRombelC3(rows);
     const mapelCols = bacaKolomMapelAsli(rows);
 
     const records = [];
     let jumlahSiswa = 0;
+    const startRow = headerIdx >= 0 ? headerIdx + 1 : 7;
 
-    for (let r = 7; r < rows.length; r++) {
+    for (let r = startRow; r < rows.length; r++) {
       const row = rows[r];
       const teksBaris = (row || []).map(v => String(v || "").trim()).join(" ");
       if (/keterangan\s*mapel/i.test(teksBaris)) break;
 
-      const namaSiswa = String(row?.[1] || "").trim();
-      const nis = String(row?.[3] || "").trim();
+      const namaSiswa = String(row?.[idxNama >= 0 ? idxNama : 1] || "").trim();
+      const nis = String(row?.[idxNis >= 0 ? idxNis : 3] || "").trim();
       if (!namaSiswa || !nis || isNaN(Number(nis))) continue;
+
+      const kelasBaris = idxKelas >= 0 ? String(row?.[idxKelas] || "").trim() : "";
+      const semesterBaris = idxSemester >= 0 ? String(row?.[idxSemester] || "").trim() : "";
+      const kelas = kelasBaris || kelasDefault;
+      const semester = semesterBaris || semesterDefault;
 
       jumlahSiswa++;
       for (const m of mapelCols) {
@@ -233,6 +325,8 @@ async function prosesImportExcel() {
           records.push({
             nis,
             nama_siswa: namaSiswa,
+            kelas,
+            semester,
             mapel: m.namaMapel,
             nilai: angka
           });
@@ -244,7 +338,7 @@ async function prosesImportExcel() {
       throw new Error("Tidak ada angka nilai yang terbaca. Pastikan kolom nilai di file Excel sudah terisi.");
     }
 
-    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelas} • ${semester}) ke database...`;
+    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelasDefault} • ${semesterDefault}) ke database...`;
 
     const res = await fetch("/api/admin/import-leger", {
       method: "POST",
@@ -252,14 +346,14 @@ async function prosesImportExcel() {
         "Content-Type": "application/json",
         "X-Admin-User": user.username
       },
-      body: JSON.stringify({ semester, kelas, records })
+      body: JSON.stringify({ semester: semesterDefault, kelas: kelasDefault, records })
     });
     const data = await res.json();
 
     if (!data.success) throw new Error(data.message);
 
     statusEl.style.color = "#15803d";
-    statusEl.textContent = `✅ ${data.message} (${semester} • Kelas ${kelas})`;
+    statusEl.textContent = `✅ ${data.message} (${semesterDefault} • Kelas ${kelasDefault})`;
     fileInput.value = "";
     if (typeof muatDataAdminStaf === "function") muatDataAdminStaf();
     if (typeof muatNilaiSiswa === "function") muatNilaiSiswa();
@@ -330,6 +424,28 @@ function renderNilaiSiswa() {
   }).join("");
 }
 
+function isiDropdownFilterLeger(rows) {
+  const sems = [...new Set(rows.map(r => r.semester).filter(Boolean))];
+  const rombels = [...new Set(rows.map(r => r.rombel || r.kelas).filter(Boolean))].sort((a, b) =>
+    String(a).localeCompare(String(b), undefined, { numeric: true })
+  );
+
+  const optSem = `<option value="semua">Semua Tahun / Semester</option>` +
+    sems.map(s => `<option value="${s}">${s}</option>`).join("");
+  const optRombel = `<option value="semua">Semua Rombel (Urut NIS)</option>` +
+    rombels.map(r => `<option value="${r}">Rombel ${r}</option>`).join("");
+
+  ["tierSemester", "dknSemester"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optSem;
+  });
+
+  ["tierRombel", "dknRombel"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optRombel;
+  });
+}
+
 async function muatDataAdminStaf() {
   if (user.role !== "admin" && user.role !== "staf") return;
   document.getElementById("panelAdminStaf").style.display = "block";
@@ -337,14 +453,11 @@ async function muatDataAdminStaf() {
   const resLeger = await fetch("/api/admin/leger", { headers: { "X-Admin-User": user.username } });
   const dataLeger = await resLeger.json();
   if (dataLeger.success) {
-    rawLeger = dataLeger.rows;
+    rawLeger = dataLeger.rows || [];
     window.rawLeger = rawLeger;
-    const sems = [...new Set(rawLeger.map(r => r.semester).filter(Boolean))];
-    const rombels = [...new Set(rawLeger.map(r => r.rombel || r.kelas).filter(Boolean))].sort();
-
-    document.getElementById("legerSemester").innerHTML = `<option value="semua">Semua Tahun / Semester</option>` + sems.map(s => `<option value="${s}">${s}</option>`).join("");
-    document.getElementById("legerRombel").innerHTML = `<option value="semua">Semua Rombel (Urut NIS)</option>` + rombels.map(r => `<option value="${r}">Rombel ${r}</option>`).join("");
-    renderLeger();
+    isiDropdownFilterLeger(rawLeger);
+    renderTierBsan();
+    renderLegerDkn();
   }
 
   if (user.role === "admin") {
@@ -375,36 +488,73 @@ function tentukanTier(rata) {
   return { kode: "Tier 3", label: "Bimbingan Khusus (< 75,0)", warna: "#b91c1c" };
 }
 
-function pastikanPanelLeger() {
-  const tbody = document.getElementById("tbodyLeger");
-  if (!tbody || document.getElementById("areaCetakLeger")) return;
-  const tabel = tbody.closest("table");
-  if (!tabel || !tabel.parentElement) return;
+function susunDataSiswaLeger(sumber, { sem = "semua", rombel = "semua", cari = "" }) {
+  const setMapel = new Set();
+  const mapSiswa = {};
 
-  const wadah = tabel.parentElement;
-  const pembungkus = document.createElement("div");
-  pembungkus.id = "areaCetakLeger";
-  pembungkus.innerHTML = `
-    <div id="headerPeriodeLeger" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
-      Tahun & Semester: Semua Tahun / Semester • Rombel: Semua Rombel
-    </div>
-    <div id="panelGrafikTier" style="margin-bottom:12px; padding:12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <strong style="font-size:13.5px; color:#1e3a8a;">📊 Grafik Sebaran Pencapaian 3 Tier Akademik</strong>
-        <span id="ringkasanAngkaTier" style="font-size:12.5px; font-weight:600; color:#334155;">Memuat rekap tier...</span>
-      </div>
-      <canvas id="canvasGrafikTier" width="900" height="200" style="width:100%; max-height:220px; display:block; background:#fff; border-radius:6px;"></canvas>
-      <div id="catatanAnalisisTier" style="margin-top:10px; padding:10px 12px; background:#ffffff; border:1px dashed #cbd5e1; border-radius:6px; font-size:12.5px; color:#334155;">
-        Menunggu data nilai untuk analisis sebaran 3 Tier...
-      </div>
-    </div>
-  `;
-  wadah.parentNode.insertBefore(pembungkus, wadah);
-  pembungkus.appendChild(wadah);
+  const tersaring = (sumber || []).filter(item => {
+    const namaItem = item.nama_lengkap || item.nama_siswa || item.nama || "";
+    const rombelItem = item.rombel || item.kelas || "";
+    const cocokSem = sem === "semua" || !item.semester || item.semester === sem;
+    const cocokRombel = rombel === "semua" || rombelItem === rombel;
+    const cocokCari = !cari ||
+      String(item.nis || "").toLowerCase().includes(cari) ||
+      String(namaItem).toLowerCase().includes(cari);
+    return cocokSem && cocokRombel && cocokCari;
+  });
+
+  tersaring.forEach(row => {
+    const nisKey = String(row.nis || "").trim();
+    if (!nisKey) return;
+    const rombelKey = String(row.rombel || row.kelas || "-").trim();
+    const semKey = String(row.semester || "").trim();
+    const groupKey = rombel === "semua" ? `${nisKey}__${semKey}__${rombelKey}` : nisKey;
+
+    if (!mapSiswa[groupKey]) {
+      mapSiswa[groupKey] = {
+        nis: nisKey,
+        nama: row.nama_lengkap || row.nama_siswa || row.nama || "-",
+        rombel: rombelKey,
+        semester: semKey,
+        mapelNilai: {},
+        nilaiList: []
+      };
+    }
+
+    const namaMapel = String(row.mapel || "").trim();
+    if (row.nilai !== null && row.nilai !== undefined && row.nilai !== "" && !isNaN(Number(row.nilai))) {
+      const angka = Number(row.nilai);
+      mapSiswa[groupKey].nilaiList.push(angka);
+      if (namaMapel) {
+        setMapel.add(namaMapel);
+        mapSiswa[groupKey].mapelNilai[namaMapel] = angka;
+      }
+    }
+  });
+
+  const siswaList = Object.values(mapSiswa).map(s => {
+    const jumlah = s.nilaiList.reduce((a, b) => a + b, 0);
+    const rata = s.nilaiList.length > 0 ? Number((jumlah / s.nilaiList.length).toFixed(2)) : null;
+    const tier = tentukanTier(rata);
+    return { ...s, jumlah, rata, tier };
+  });
+
+  siswaList.sort((a, b) => String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
+
+  const daftarMapelFinal = [
+    ...MAPEL_BAKU.filter(m => setMapel.has(m) || (sumber || []).some(r => String(r.mapel || "").trim().toUpperCase() === m)),
+    ...Array.from(setMapel).filter(m => !MAPEL_BAKU.includes(m))
+  ];
+  const adaMapelBaku = MAPEL_BAKU.some(m => setMapel.has(m));
+  const daftarMapel = adaMapelBaku ? [...new Set([...MAPEL_BAKU, ...Array.from(setMapel)])] : Array.from(setMapel);
+
+  return {
+    siswaList,
+    daftarMapel
+  };
 }
 
 function renderGrafikTier(daftar) {
-  pastikanPanelLeger();
   const canvas = document.getElementById("canvasGrafikTier");
   const ringkasan = document.getElementById("ringkasanAngkaTier");
   const catatan = document.getElementById("catatanAnalisisTier");
@@ -486,80 +636,16 @@ function renderGrafikTier(daftar) {
   });
 }
 
-function perbaruiHeaderTahunSemesterLeger(semTerpilih, rombelTerpilih, urutan, tierFilter, daftar) {
-  const periodeTampil = semTerpilih && semTerpilih !== "semua"
-    ? semTerpilih
-    : (daftar?.[0]?.semester || "Semua Tahun / Semester");
-  const rombelLabel = rombelTerpilih === "semua" ? "Semua Rombel" : rombelTerpilih;
-  const labelUrut = urutan === "nis"
-    ? "Urut NIS (Buku Induk)"
-    : (urutan === "rata_desc" ? "Urut Rata-Rata Tertinggi" : "Urut Rata-Rata Terendah");
+function renderTierBsan() {
+  const sem = document.getElementById("tierSemester")?.value || "semua";
+  const rombel = document.getElementById("tierRombel")?.value || "semua";
+  const cari = (document.getElementById("tierCari")?.value || "").trim().toLowerCase();
+  const tierFilter = document.getElementById("tierFilter")?.value || "semua";
 
-  const subKop = document.getElementById("subKopPrint");
-  if (subKop) {
-    subKop.textContent = `Tahun / Semester: ${periodeTampil} • Rombel: ${rombelLabel} • ${labelUrut} • Filter: ${tierFilter.toUpperCase()}`;
-  }
-
-  const infoPeriodeEl = document.getElementById("headerPeriodeLeger");
-  if (infoPeriodeEl) {
-    infoPeriodeEl.textContent = `Tahun & Semester: ${periodeTampil} • Rombel: ${rombelLabel}`;
-  }
-}
-
-function renderLeger() {
-  pastikanPanelLeger();
-  const sem = document.getElementById("legerSemester")?.value || "semua";
-  const rombel = document.getElementById("legerRombel")?.value || "semua";
-  const cari = (document.getElementById("legerCari")?.value || "").trim().toLowerCase();
-  const urutan = document.getElementById("legerUrutan")?.value || "nis";
-  const tierFilter = document.getElementById("legerTier")?.value || "semua";
-
-  const sumber = Array.isArray(window.rawLeger)
-    ? window.rawLeger
-    : (Array.isArray(rawLeger) ? rawLeger : []);
-
-  const tersaring = sumber.filter(item => {
-    const namaItem = item.nama_lengkap || item.nama_siswa || item.nama || "";
-    const rombelItem = item.rombel || item.kelas || "";
-    const cocokSem = sem === "semua" || !item.semester || item.semester === sem;
-    const cocokRombel = rombel === "semua" || rombelItem === rombel;
-    const cocokCari = !cari ||
-      String(item.nis || "").toLowerCase().includes(cari) ||
-      String(namaItem).toLowerCase().includes(cari);
-    return cocokSem && cocokRombel && cocokCari;
-  });
-
-  const mapSiswa = {};
-  tersaring.forEach(row => {
-    const nisKey = String(row.nis || "").trim();
-    if (!nisKey) return;
-    const rombelKey = String(row.rombel || row.kelas || "-").trim();
-    const semKey = String(row.semester || "").trim();
-    const groupKey = rombel === "semua" ? `${nisKey}__${semKey}__${rombelKey}` : nisKey;
-
-    if (!mapSiswa[groupKey]) {
-      mapSiswa[groupKey] = {
-        nis: nisKey,
-        nama: row.nama_lengkap || row.nama_siswa || row.nama || "-",
-        rombel: rombelKey,
-        semester: semKey,
-        nilaiList: []
-      };
-    }
-    if (row.nilai !== null && row.nilai !== undefined && row.nilai !== "" && !isNaN(Number(row.nilai))) {
-      mapSiswa[groupKey].nilaiList.push(Number(row.nilai));
-    }
-  });
-
-  let daftar = Object.values(mapSiswa).map(s => {
-    const jumlah = s.nilaiList.reduce((a, b) => a + b, 0);
-    const rata = s.nilaiList.length > 0 ? Number((jumlah / s.nilaiList.length).toFixed(2)) : null;
-    const tier = tentukanTier(rata);
-    return { ...s, jumlah, rata, tier };
-  });
+  let { siswaList } = susunDataSiswaLeger(window.rawLeger || rawLeger, { sem, rombel, cari });
 
   if (tierFilter !== "semua") {
-    daftar = daftar.filter(s => {
+    siswaList = siswaList.filter(s => {
       if (tierFilter === "tier1") return s.rata !== null && s.rata >= 85;
       if (tierFilter === "tier2") return s.rata !== null && s.rata >= 75 && s.rata < 85;
       if (tierFilter === "tier3") return s.rata !== null && s.rata < 75;
@@ -567,26 +653,23 @@ function renderLeger() {
     });
   }
 
-  if (urutan === "nis") {
-    daftar.sort((a, b) => String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
-  } else if (urutan === "rata_desc") {
-    daftar.sort((a, b) => (b.rata ?? -1) - (a.rata ?? -1) || String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
-  } else if (urutan === "rata_asc") {
-    daftar.sort((a, b) => (a.rata ?? 999) - (b.rata ?? 999) || String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
+  const periodeTampil = sem && sem !== "semua" ? sem : (siswaList?.[0]?.semester || "Semua Tahun / Semester");
+  const rombelLabel = rombel === "semua" ? "Semua Rombel" : rombel;
+  const headerTier = document.getElementById("headerPeriodeTier");
+  if (headerTier) {
+    headerTier.textContent = `Tahun & Semester: ${periodeTampil} • Rombel: ${rombelLabel}`;
   }
 
-  renderGrafikTier(daftar);
-  perbaruiHeaderTahunSemesterLeger(sem, rombel, urutan, tierFilter, daftar);
+  renderGrafikTier(siswaList);
 
-  const tbody = document.getElementById("tbodyLeger");
+  const tbody = document.getElementById("tbodyTierBsan");
   if (!tbody) return;
-
-  if (daftar.length === 0) {
+  if (siswaList.length === 0) {
     tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:12px;">Tidak ada data siswa yang sesuai filter.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = daftar.map((s, idx) => `
+  tbody.innerHTML = siswaList.map((s, idx) => `
     <tr>
       <td style="text-align:center;">${idx + 1}</td>
       <td style="text-align:center; font-weight:600;">${s.nis}</td>
@@ -599,8 +682,66 @@ function renderLeger() {
   `).join("");
 }
 
+function renderLegerDkn() {
+  const sem = document.getElementById("dknSemester")?.value || "semua";
+  const rombel = document.getElementById("dknRombel")?.value || "semua";
+  const cari = (document.getElementById("dknCari")?.value || "").trim().toLowerCase();
+
+  const { siswaList, daftarMapel } = susunDataSiswaLeger(window.rawLeger || rawLeger, { sem, rombel, cari });
+
+  const periodeTampil = sem && sem !== "semua" ? sem : (siswaList?.[0]?.semester || "Semua Tahun / Semester");
+  const rombelLabel = rombel === "semua" ? "Semua Rombel" : rombel;
+
+  const headerDkn = document.getElementById("headerPeriodeDkn");
+  if (headerDkn) {
+    headerDkn.textContent = `Tahun & Semester: ${periodeTampil} • Rombel: ${rombelLabel} • Urut NIS • ${daftarMapel.length} Mapel`;
+  }
+
+  const subKop = document.getElementById("subKopPrint");
+  if (subKop) {
+    subKop.textContent = `Tahun / Semester: ${periodeTampil} • Rombel: ${rombelLabel} • Urut NIS`;
+  }
+
+  const thead = document.getElementById("theadLegerDkn");
+  if (thead) {
+    thead.innerHTML = `
+      <tr>
+        <th>No</th>
+        <th>NIS</th>
+        <th>Nama Siswa</th>
+        <th>Rombel</th>
+        ${daftarMapel.map(m => `<th style="white-space:nowrap;">${m}</th>`).join("")}
+        <th>Rata-Rata</th>
+      </tr>
+    `;
+  }
+
+  const tbody = document.getElementById("tbodyLegerDkn");
+  if (!tbody) return;
+
+  const totalKolom = 5 + daftarMapel.length;
+  if (siswaList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${totalKolom}" style="text-align:center; color:#64748b; padding:12px;">Tidak ada data leger siswa yang sesuai filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = siswaList.map((s, idx) => `
+    <tr>
+      <td style="text-align:center;">${idx + 1}</td>
+      <td style="text-align:center; font-weight:600;">${s.nis}</td>
+      <td>${s.nama}</td>
+      <td style="text-align:center;">${s.rombel}</td>
+      ${daftarMapel.map(m => {
+        const val = s.mapelNilai?.[m];
+        return `<td style="text-align:center;">${val !== undefined ? val : "-"}</td>`;
+      }).join("")}
+      <td style="text-align:center; font-weight:700;">${s.rata !== null ? s.rata.toFixed(1) : "-"}</td>
+    </tr>
+  `).join("");
+}
+
 function cetakLeger() {
-  renderLeger();
+  renderLegerDkn();
   const kop = document.getElementById("kopPrintLeger");
   if (kop) kop.style.display = "block";
   window.print();
@@ -686,7 +827,8 @@ function logout() {
 }
 
 const PETA_MENU = {
-  "leger": "cardLeger",
+  "tier-bsan": "cardTierBsan",
+  "leger-dkn": "cardLegerDkn",
   "import-leger": "cardImportLeger",
   "import-csv": "cardImport",
   "pengumuman": "cardPengumuman",
@@ -719,6 +861,9 @@ function pilihMenu(kodeMenu) {
   const targetEl = document.getElementById(targetId);
   if (targetEl) targetEl.style.display = "block";
 
+  if (kodeMenu === "tier-bsan") renderTierBsan();
+  if (kodeMenu === "leger-dkn") renderLegerDkn();
+
   document.querySelectorAll("#sidebarMenu .nav-item").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.menu === kodeMenu);
   });
@@ -734,8 +879,28 @@ function toggleSidebar() {
   if (sidebar) sidebar.classList.toggle("open");
 }
 
-muatPengumumanAdmin();
-muatNilaiSiswa();
-muatDataAdminStaf();
-aturHakAksesMenu();
-pilihMenu(user?.role === "siswa" ? "nilai-siswa" : "leger");
+async function initDashboard() {
+  try {
+    perbaruiInfoUser();
+    aturHakAksesMenu();
+    const menuAwal = String(user?.role || "").toLowerCase() === "siswa" ? "nilai-siswa" : "tier-bsan";
+    pilihMenu(menuAwal);
+    perbaruiInfoUser();
+    await Promise.allSettled([
+      muatPengumumanAdmin(),
+      muatNilaiSiswa(),
+      muatDataAdminStaf()
+    ]);
+    perbaruiInfoUser();
+  } catch (err) {
+    console.error("Init dashboard error:", err);
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    initDashboard();
+  });
+} else {
+  initDashboard();
+}
