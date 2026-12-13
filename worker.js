@@ -42,11 +42,18 @@ export default {
 
     // 3. API SISWA: Ambil Nilai e-Rapor Berdasarkan NIS
     if (url.pathname === "/api/siswa/nilai" && request.method === "GET") {
-      const nis = url.searchParams.get("nis") || "";
-      const { results } = await env.DB.prepare(
-        "SELECT id, semester, mapel, nilai, predikat, deskripsi FROM nilai_erapor WHERE nis = ? ORDER BY semester DESC, mapel ASC"
-      ).bind(nis.trim()).all();
-      return Response.json({ success: true, nilai: results });
+      try {
+        const nis = (url.searchParams.get("nis") || "").trim();
+        const { results } = await env.DB.prepare(`
+          SELECT id, semester, mapel, nilai, predikat, deskripsi
+          FROM nilai_erapor
+          WHERE TRIM(nis) = ?
+          ORDER BY semester DESC, mapel ASC
+        `).bind(nis).all();
+        return Response.json({ success: true, nilai: results });
+      } catch (e) {
+        return Response.json({ success: false, message: "Gagal memuat nilai siswa: " + e.message }, { status: 500 });
+      }
     }
 
     // 4. API ADMIN UTAMA: Ambil Semua Akun (Hanya role 'admin')
@@ -117,9 +124,9 @@ export default {
           "INSERT INTO nilai_erapor (nis, semester, mapel, nilai, predikat, deskripsi) VALUES (?, ?, ?, ?, ?, ?)"
         );
         const batch = rows.map(r => stmt.bind(
-          String(r.nis).trim(),
-          String(r.semester).trim(),
-          String(r.mapel).trim(),
+          String(r.nis || "").trim(),
+          String(r.semester || "").trim(),
+          String(r.mapel || "").trim(),
           Number(r.nilai) || 0,
           String(r.predikat || "").trim(),
           String(r.deskripsi || "").trim()
@@ -139,24 +146,57 @@ export default {
         return Response.json({ success: false, message: "Akses ditolak!" }, { status: 403 });
       }
       try {
+        const semesterFilter = (url.searchParams.get("semester") || "").trim();
+        const rombelFilter = (url.searchParams.get("rombel") || url.searchParams.get("kelas") || "").trim();
+
         const { results } = await env.DB.prepare(`
           WITH semua_nilai AS (
-            SELECT nis, semester, mapel, nilai FROM nilai_erapor
+            SELECT
+              TRIM(CAST(nis AS TEXT)) AS nis,
+              NULLIF(TRIM(nama_siswa), '') AS nama_siswa,
+              NULLIF(TRIM(kelas), '') AS kelas,
+              TRIM(semester) AS semester,
+              TRIM(mapel) AS mapel,
+              nilai
+            FROM nilai
             UNION ALL
-            SELECT nis, semester, mapel, nilai FROM nilai
+            SELECT
+              TRIM(CAST(nis AS TEXT)) AS nis,
+              NULL AS nama_siswa,
+              NULL AS kelas,
+              TRIM(semester) AS semester,
+              TRIM(mapel) AS mapel,
+              nilai
+            FROM nilai_erapor
+          ),
+          siswa_akun AS (
+            SELECT
+              TRIM(CAST(username AS TEXT)) AS nis,
+              NULLIF(TRIM(nama_lengkap), '') AS nama_lengkap,
+              NULLIF(TRIM(kelas_jabatan), '') AS kelas_jabatan
+            FROM users
+            WHERE role = 'siswa'
+          ),
+          semua_nis AS (
+            SELECT nis FROM siswa_akun
+            UNION
+            SELECT nis FROM semua_nilai WHERE nis IS NOT NULL AND nis != ''
           )
           SELECT
-            u.username AS nis,
-            u.nama_lengkap,
-            u.kelas_jabatan AS rombel,
+            sn.nis AS nis,
+            COALESCE(sa.nama_lengkap, n.nama_siswa, 'Siswa ' || sn.nis) AS nama_lengkap,
+            COALESCE(sa.kelas_jabatan, n.kelas, '') AS rombel,
             n.semester,
             n.mapel,
             n.nilai
-          FROM users u
-          LEFT JOIN semua_nilai n ON u.username = n.nis
-          WHERE u.role = 'siswa'
-          ORDER BY CAST(u.username AS INTEGER) ASC, u.username ASC, n.mapel ASC
-        `).all();
+          FROM semua_nis sn
+          LEFT JOIN siswa_akun sa ON sn.nis = sa.nis
+          LEFT JOIN semua_nilai n ON sn.nis = n.nis
+          WHERE (? = '' OR COALESCE(n.semester, '') = ?)
+            AND (? = '' OR COALESCE(sa.kelas_jabatan, n.kelas, '') = ?)
+          ORDER BY CAST(sn.nis AS INTEGER) ASC, sn.nis ASC, n.mapel ASC
+        `).bind(semesterFilter, semesterFilter, rombelFilter, rombelFilter).all();
+
         return Response.json({ success: true, rows: results });
       } catch (e) {
         return Response.json({ success: false, message: "Gagal memuat leger: " + e.message }, { status: 500 });
@@ -206,32 +246,46 @@ export default {
         return Response.json({ success: false, message: "Akses ditolak! Hanya Admin & Staf." }, { status: 403 });
       }
 
-      const { semester, kelas, records } = await request.json();
-      if (!records || !Array.isArray(records) || records.length === 0) {
-        return Response.json({ success: false, message: "Data nilai dari file Excel kosong." }, { status: 400 });
+      try {
+        const { semester, kelas, records } = await request.json();
+        if (!records || !Array.isArray(records) || records.length === 0) {
+          return Response.json({ success: false, message: "Data nilai dari file Excel kosong." }, { status: 400 });
+        }
+
+        const cleanSemester = String(semester || "").trim();
+        const cleanKelas = String(kelas || "").trim();
+
+        const stmt = env.DB.prepare(`
+          INSERT INTO nilai (nis, nama_siswa, kelas, semester, mapel, nilai)
+          VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(nis, semester, mapel) DO UPDATE SET
+            nama_siswa = excluded.nama_siswa,
+            kelas = excluded.kelas,
+            nilai = excluded.nilai
+        `);
+
+        const chunkSize = 100;
+        for (let i = 0; i < records.length; i += chunkSize) {
+          const chunk = records.slice(i, i + chunkSize).map(r =>
+            stmt.bind(
+              String(r.nis || "").trim(),
+              String(r.nama_siswa || "").trim(),
+              cleanKelas || String(r.kelas || "").trim(),
+              cleanSemester || String(r.semester || "").trim(),
+              String(r.mapel || "").trim(),
+              Number(r.nilai) || 0
+            )
+          );
+          await env.DB.batch(chunk);
+        }
+
+        return Response.json({
+          success: true,
+          message: `Berhasil mengimpor ${records.length} entri nilai kelas ${cleanKelas} (${cleanSemester}) ke database!`
+        });
+      } catch (e) {
+        return Response.json({ success: false, message: "Gagal mengimpor leger: " + e.message }, { status: 500 });
       }
-
-      const stmt = env.DB.prepare(`
-        INSERT INTO nilai (nis, nama_siswa, kelas, semester, mapel, nilai)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(nis, semester, mapel) DO UPDATE SET
-          nama_siswa = excluded.nama_siswa,
-          kelas = excluded.kelas,
-          nilai = excluded.nilai
-      `);
-
-      const chunkSize = 100;
-      for (let i = 0; i < records.length; i += chunkSize) {
-        const chunk = records.slice(i, i + chunkSize).map(r =>
-          stmt.bind(String(r.nis).trim(), r.nama_siswa, kelas, semester, r.mapel, Number(r.nilai))
-        );
-        await env.DB.batch(chunk);
-      }
-
-      return Response.json({
-        success: true,
-        message: `Berhasil mengimpor ${records.length} entri nilai kelas ${kelas} (${semester}) ke database!`
-      });
     }
 
     return env.ASSETS.fetch(request);
