@@ -1070,30 +1070,55 @@ async function bacaInputD1() {
   if (statusEl) {
     statusEl.style.background = "#eff6ff";
     statusEl.style.color = "#1e3a8a";
-    statusEl.textContent = "⏳ Membaca data nilai langsung dari database D1 melalui /api/admin/leger...";
+    statusEl.textContent = "⏳ Membaca data nilai langsung dari database D1...";
   }
 
-  try {
-    const res = await fetch("/api/admin/leger", {
-      headers: {
-        "Content-Type": "application/json",
-        "X-Admin-User": user.username,
-        "X-User-Role": user.role || ""
-      }
-    });
-    const payload = await res.json();
-    lastRawD1Payload = payload;
-    console.log("Baca Input D1 (/api/admin/leger):", payload);
+  const endpoints = [
+    "/api/admin/leger",
+    "/api/leger",
+    "/api/nilai",
+    `/api/siswa/nilai?nis=${encodeURIComponent(user.username)}`
+  ];
 
-    const kandidatArray = [
-      payload?.rows,
-      payload?.allRows,
-      payload?.data,
-      payload?.items,
-      payload?.records,
-      payload?.results,
-      payload?.nilai
-    ].find(arr => Array.isArray(arr)) || [];
+  try {
+    let terpilih = null;
+    let kandidatArray = [];
+
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep, {
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-User": user.username,
+            "X-User-Role": user.role || ""
+          }
+        });
+        if (!res.ok) continue;
+        const payload = await res.json();
+        const arr = [
+          payload?.rows,
+          payload?.allRows,
+          payload?.data,
+          payload?.items,
+          payload?.records,
+          payload?.results,
+          payload?.nilai
+        ].find(item => Array.isArray(item)) || [];
+
+        if (!terpilih) {
+          terpilih = { ep, payload };
+          kandidatArray = arr;
+        }
+        if (arr.length > 0) {
+          terpilih = { ep, payload };
+          kandidatArray = arr;
+          break;
+        }
+      } catch (_) {}
+    }
+
+    lastRawD1Payload = terpilih?.payload || null;
+    console.log("Baca Input D1:", terpilih?.ep, terpilih?.payload);
 
     lastD1Rows = kandidatArray.map(normalisasiBarisLeger).filter(Boolean);
     rawLeger = lastD1Rows;
