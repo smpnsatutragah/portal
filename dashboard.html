@@ -80,6 +80,47 @@
 
       <!-- PANEL ADMIN & STAF -->
       <div id="panelAdminStaf" style="display:none;">
+     <!-- 1B. KAIH / LEGER DKN (NAMA MAPEL BERJAJAR KE SAMPING, URUT NIS) -->
+      <div class="card" id="cardLegerDkn" style="display:none;">
+        <div id="kopPrintLeger" style="display:none; text-align:center; margin-bottom:14px; border-bottom:2px solid #000; padding-bottom:8px;">
+          <h3 style="margin:0;">LEGER DKN / KAIH NILAI E-RAPOR (URUT NIS)</h3>
+          <p style="margin:2px 0 0; font-size:12pt;">UPTD SMP NEGERI 1 TRAGAH • NPSN: 20531200</p>
+          <p id="subKopPrint" style="margin:2px 0 0; font-size:10.5pt;"></p>
+        </div>
+      
+        <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0; color:#1e3a8a;">🖨️ KAIH / Leger DKN (Urut NIS • Mapel Berjajar)</h3>
+            <small style="color:#64748b;">Menampilkan nilai tiap mata pelajaran membentang ke samping per siswa, tersusun urut NIS.</small>
+          </div>
+          <button type="button" onclick="cetakLeger()" class="btn btn-dark">🖨️ Cetak / Simpan PDF Leger</button>
+        </div>
+      
+        <div class="no-print" style="display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+          <select id="dknSemester" onchange="renderLegerDkn()" style="width:200px;">
+            <option value="semua">Semua Tahun / Semester</option>
+          </select>
+          <select id="dknRombel" onchange="renderLegerDkn()" style="width:180px;">
+            <option value="semua">Semua Rombel (Urut NIS)</option>
+          </select>
+          <input id="dknCari" oninput="renderLegerDkn()" type="text" placeholder="Cari NIS atau Nama Siswa..." style="flex:1; min-width:200px;">
+        </div>
+      
+        <div id="headerPeriodeDkn" style="padding:8px 12px; margin-bottom:10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:700; color:#1e3a8a;">
+          Tahun &amp; Semester: Semua Tahun / Semester • Rombel: Semua Rombel • Urut NIS
+        </div>
+      
+        <div id="wrapLegerDkn" style="overflow-x:auto; max-height:480px; border:1px solid #e2e8f0; border-radius:8px;">
+          <table>
+            <thead id="theadLegerDkn">
+              <tr><th>No</th><th>NIS</th><th>Nama Siswa</th><th>Rombel</th><th>Rata-Rata</th></tr>
+            </thead>
+            <tbody id="tbodyLegerDkn">
+              <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat data leger DKN...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
         <!-- 1A. 3 TIER & BSAN -->
         <div class="card" id="cardTierBsan">
           <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
