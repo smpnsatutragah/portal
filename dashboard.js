@@ -457,24 +457,61 @@ function isiDropdownFilterLeger(rows) {
   });
 }
 
+function normalisasiBarisLeger(r) {
+  if (!r || typeof r !== "object") return null;
+  const nis = String(r.nis ?? r.nis_siswa ?? r.student_nis ?? r.username ?? "").trim();
+  const nama = String(r.nama_siswa ?? r.nama_lengkap ?? r.nama ?? r.student_name ?? "").trim();
+  const kelas = String(r.kelas ?? r.rombel ?? r.kelas_siswa ?? r.romble ?? "").trim();
+  const semester = String(r.semester ?? r.periode ?? r.tp ?? "").trim();
+  const mapel = String(r.mapel ?? r.mata_pelajaran ?? r.kode_mapel ?? r.subject ?? "").trim().toUpperCase();
+  const nilaiRaw = r.nilai ?? r.skor ?? r.score ?? r.value;
+  return {
+    ...r,
+    nis,
+    nama_siswa: nama || (nis ? `Siswa ${nis}` : "-"),
+    nama_lengkap: nama || (nis ? `Siswa ${nis}` : "-"),
+    kelas,
+    rombel: kelas,
+    semester,
+    mapel,
+    nilai: nilaiRaw
+  };
+}
+
 async function muatDataAdminStaf() {
   const roleLower = String(user?.role || "").toLowerCase();
   if (roleLower !== "admin" && roleLower !== "staf") return;
   document.getElementById("panelAdminStaf").style.display = "block";
 
-  const resLeger = await fetch("/api/admin/leger", { headers: { "X-Admin-User": user.username } });
-  const dataLeger = await resLeger.json();
-  const rowsMasuk = Array.isArray(dataLeger?.rows) && dataLeger.rows.length > 0
-    ? dataLeger.rows
-    : (Array.isArray(dataLeger?.allRows) && dataLeger.allRows.length > 0
-      ? dataLeger.allRows
-      : (dataLeger?.rows || dataLeger?.allRows || dataLeger?.data || dataLeger?.items || dataLeger?.records || dataLeger?.nilai || []));
-  if (dataLeger?.success || Array.isArray(rowsMasuk)) {
-    rawLeger = rowsMasuk;
+  try {
+    const resLeger = await fetch("/api/admin/leger", {
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-User": user.username,
+        "X-User-Role": user.role || ""
+      }
+    });
+    const dataLeger = await resLeger.json();
+    console.log("Respons /api/admin/leger:", dataLeger);
+
+    const kandidatArray = [
+      dataLeger?.rows,
+      dataLeger?.allRows,
+      dataLeger?.data,
+      dataLeger?.items,
+      dataLeger?.records,
+      dataLeger?.results,
+      dataLeger?.nilai
+    ].find(arr => Array.isArray(arr) && arr.length > 0)
+      || (Array.isArray(dataLeger?.rows) ? dataLeger.rows : []);
+
+    rawLeger = kandidatArray.map(normalisasiBarisLeger).filter(Boolean);
     window.rawLeger = rawLeger;
     isiDropdownFilterLeger(rawLeger);
     renderTierBsan();
     renderLegerDkn();
+  } catch (err) {
+    console.error("Gagal memuat /api/admin/leger:", err);
   }
 
   if (String(user?.role || "").toLowerCase() === "admin") {
@@ -849,6 +886,7 @@ const PETA_MENU = {
   "tier-bsan": "cardTierBsan",
   "leger-dkn": "cardLegerDkn",
   "import-leger": "cardImportLeger",
+  "baca-d1": "cardBacaD1",
   "import-csv": "cardImport",
   "pengumuman": "cardPengumuman",
   "akun": "cardAkun",
@@ -857,6 +895,8 @@ const PETA_MENU = {
 };
 
 function aturHakAksesMenu() {
+  pastikanTombolMenuBacaD1Ada();
+  pastikanPanelBacaD1Ada();
   const roleAktif = (user?.role || "").toLowerCase();
   document.querySelectorAll("#sidebarMenu .nav-item").forEach(btn => {
     const allowed = (btn.dataset.roles || "").split(",").map(s => s.trim().toLowerCase());
@@ -880,6 +920,7 @@ function pilihMenu(kodeMenu) {
   const targetEl = document.getElementById(targetId);
   if (targetEl) targetEl.style.display = "block";
 
+  if (kodeMenu === "baca-d1") bacaInputD1();
   if (kodeMenu === "tier-bsan") renderTierBsan();
   if (kodeMenu === "leger-dkn") renderLegerDkn();
 
@@ -900,6 +941,8 @@ function toggleSidebar() {
 
 async function initDashboard() {
   try {
+    pastikanTombolMenuBacaD1Ada();
+    pastikanPanelBacaD1Ada();
     perbaruiInfoUser();
     aturHakAksesMenu();
     const menuAwal = String(user?.role || "").toLowerCase() === "siswa" ? "nilai-siswa" : "tier-bsan";
@@ -922,4 +965,189 @@ if (document.readyState === "loading") {
   });
 } else {
   initDashboard();
+}
+
+
+let lastRawD1Payload = null;
+let lastD1Rows = [];
+
+function pastikanPanelBacaD1Ada() {
+  if (document.getElementById("cardBacaD1")) return;
+  const targetParent =
+    document.getElementById("cardTierBsan")?.parentElement ||
+    document.getElementById("panelAdminStaf") ||
+    document.querySelector("main") ||
+    document.body;
+
+  const section = document.createElement("div");
+  section.id = "cardBacaD1";
+  section.className = "card";
+  section.style.display = "none";
+  section.style.background = "#ffffff";
+  section.style.border = "1px solid #cbd5e1";
+  section.style.borderRadius = "10px";
+  section.style.padding = "18px";
+  section.style.marginTop = "14px";
+
+  section.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <div>
+        <h3 style="margin:0; color:#0f172a;">🗄️ Baca Input D1 (Cek Isi Database Nilai)</h3>
+        <small style="color:#475569;">Membaca langsung data yang sudah masuk ke tabel nilai di Cloudflare D1 sebelum diolah ke 3 Tier &amp; Leger DKN.</small>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" onclick="bacaInputD1()" class="btn" style="background:#1e3a8a; color:#ffffff; padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">🔄 Muat Ulang Data D1</button>
+        <button type="button" onclick="terapkanD1KeTierDanLeger()" class="btn" style="background:#15803d; color:#ffffff; padding:8px 14px; border:none; border-radius:6px; cursor:pointer; font-weight:600;">📊 Kirim ke 3 Tier &amp; Leger</button>
+      </div>
+    </div>
+    <div id="statusBacaD1" style="padding:10px 12px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; color:#0f172a; font-size:13px; margin-bottom:12px;">
+      Klik "Muat Ulang Data D1" untuk memeriksa isi data nilai pada database D1.
+    </div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px;">
+        <thead>
+          <tr style="background:#1e293b; color:#ffffff;">
+            <th style="padding:8px; text-align:center;">No</th>
+            <th style="padding:8px; text-align:left;">NIS</th>
+            <th style="padding:8px; text-align:left;">Nama Siswa</th>
+            <th style="padding:8px; text-align:center;">Kelas / Rombel</th>
+            <th style="padding:8px; text-align:left;">Semester</th>
+            <th style="padding:8px; text-align:center;">Mapel</th>
+            <th style="padding:8px; text-align:center;">Nilai</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyBacaD1">
+          <tr><td colspan="7" style="text-align:center; color:#64748b; padding:14px;">Belum memuat data D1.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  targetParent.appendChild(section);
+}
+
+function pastikanTombolMenuBacaD1Ada() {
+  const sidebar = document.getElementById("sidebarMenu");
+  if (!sidebar) return;
+  if (sidebar.querySelector('[data-menu="baca-d1"]')) return;
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "nav-item";
+  btn.dataset.menu = "baca-d1";
+  btn.dataset.roles = "admin,staf";
+  btn.innerHTML = `<span>🗄️ Baca Input D1</span>`;
+  btn.style.display = "flex";
+  btn.style.alignItems = "center";
+  btn.style.gap = "8px";
+  btn.style.width = "100%";
+  btn.style.textAlign = "left";
+  btn.style.padding = "10px 12px";
+  btn.style.marginTop = "6px";
+  btn.style.border = "1px solid #cbd5e1";
+  btn.style.borderRadius = "8px";
+  btn.style.background = "#eff6ff";
+  btn.style.color = "#1e3a8a";
+  btn.style.fontWeight = "600";
+  btn.style.cursor = "pointer";
+  btn.onclick = () => pilihMenu("baca-d1");
+
+  const importBtn = sidebar.querySelector('[data-menu="import-leger"]');
+  if (importBtn && importBtn.parentNode) {
+    importBtn.parentNode.insertBefore(btn, importBtn.nextSibling);
+  } else {
+    sidebar.appendChild(btn);
+  }
+}
+
+async function bacaInputD1() {
+  pastikanPanelBacaD1Ada();
+  pastikanTombolMenuBacaD1Ada();
+
+  const statusEl = document.getElementById("statusBacaD1");
+  const tbody = document.getElementById("tbodyBacaD1");
+  if (statusEl) {
+    statusEl.style.background = "#eff6ff";
+    statusEl.style.color = "#1e3a8a";
+    statusEl.textContent = "⏳ Membaca data nilai langsung dari database D1 melalui /api/admin/leger...";
+  }
+
+  try {
+    const res = await fetch("/api/admin/leger", {
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-User": user.username,
+        "X-User-Role": user.role || ""
+      }
+    });
+    const payload = await res.json();
+    lastRawD1Payload = payload;
+    console.log("Baca Input D1 (/api/admin/leger):", payload);
+
+    const kandidatArray = [
+      payload?.rows,
+      payload?.allRows,
+      payload?.data,
+      payload?.items,
+      payload?.records,
+      payload?.results,
+      payload?.nilai
+    ].find(arr => Array.isArray(arr)) || [];
+
+    lastD1Rows = kandidatArray.map(normalisasiBarisLeger).filter(Boolean);
+    rawLeger = lastD1Rows;
+    window.rawLeger = lastD1Rows;
+
+    const unikNis = new Set(lastD1Rows.map(r => r.nis).filter(Boolean));
+    const unikKelas = [...new Set(lastD1Rows.map(r => r.kelas).filter(Boolean))];
+    const unikSem = [...new Set(lastD1Rows.map(r => r.semester).filter(Boolean))];
+    const unikMapel = [...new Set(lastD1Rows.map(r => r.mapel).filter(Boolean))];
+
+    if (statusEl) {
+      statusEl.style.background = lastD1Rows.length > 0 ? "#f0fdf4" : "#fef2f2";
+      statusEl.style.color = lastD1Rows.length > 0 ? "#166534" : "#991b1b";
+      statusEl.innerHTML =
+        `<strong>Total Baris D1 Terbaca:</strong> ${lastD1Rows.length} baris | ` +
+        `<strong>Siswa (NIS unik):</strong> ${unikNis.size} | ` +
+        `<strong>Kelas:</strong> ${unikKelas.join(", ") || "-"} | ` +
+        `<strong>Semester:</strong> ${unikSem.join(", ") || "-"} | ` +
+        `<strong>Mapel:</strong> ${unikMapel.join(", ") || "-"}` +
+        (lastD1Rows.length === 0 ? `<br><small>Catatan: Endpoint /api/admin/leger mengembalikan 0 baris. Cek konsol D1 atau route /api/admin/leger di worker.js.</small>` : "");
+    }
+
+    if (tbody) {
+      if (lastD1Rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#991b1b; padding:14px;">0 baris terbaca dari D1.</td></tr>`;
+      } else {
+        const cuplikan = lastD1Rows.slice(0, 50);
+        tbody.innerHTML = cuplikan.map((r, idx) => `
+          <tr style="border-bottom:1px solid #e2e8f0; background:${idx % 2 === 0 ? "#ffffff" : "#f8fafc"};">
+            <td style="padding:7px; text-align:center;">${idx + 1}</td>
+            <td style="padding:7px; font-family:monospace;">${r.nis || "-"}</td>
+            <td style="padding:7px;">${r.nama_siswa || "-"}</td>
+            <td style="padding:7px; text-align:center;">${r.kelas || "-"}</td>
+            <td style="padding:7px;">${r.semester || "-"}</td>
+            <td style="padding:7px; text-align:center; font-weight:600;">${r.mapel || "-"}</td>
+            <td style="padding:7px; text-align:center; font-weight:700;">${r.nilai ?? "-"}</td>
+          </tr>
+        `).join("") + (lastD1Rows.length > 50 ? `<tr><td colspan="7" style="text-align:center; color:#475569; padding:8px;">Menampilkan 50 baris pertama dari total ${lastD1Rows.length} baris D1.</td></tr>` : "");
+      }
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.style.background = "#fef2f2";
+      statusEl.style.color = "#991b1b";
+      statusEl.textContent = `❌ Gagal membaca D1: ${err.message}`;
+    }
+  }
+}
+
+function terapkanD1KeTierDanLeger() {
+  const sumber = lastD1Rows.length > 0 ? lastD1Rows : (window.rawLeger || rawLeger || []);
+  rawLeger = sumber;
+  window.rawLeger = sumber;
+  isiDropdownFilterLeger(sumber);
+  renderTierBsan();
+  renderLegerDkn();
+  pilihMenu("tier-bsan");
 }
