@@ -108,7 +108,48 @@ async function hapusPengumuman(id) {
   if (data.success) muatPengumumanAdmin();
 }
 
+const MAPEL_BAKU = ["PAI", "PKN", "BIN", "BIG", "MAT", "IPA", "IPS", "SBP", "PJK", "TIK", "MDR"];
+const KOLOM_NON_MAPEL = new Set([
+  "NO", "NAMA", "NAMA SISWA", "NAMA_SISWA", "NISN", "NIS",
+  "KELAS", "ROMBEL", "ROMBLE", "SEMESTER", "TP", "TAHUN PELAJARAN",
+  "SAKIT", "IZIN", "ALPA", "S", "I", "A", "KETIDAKHADIRAN",
+  "EKSTRAKURIKULER", "EKSTRA KURIKULER", "EKSKUL",
+  "KETERANGAN MAPEL", "KETERANGAN MAPEL :", "RATA-RATA", "RATA RATA", "JUMLAH", "RANK", "PERINGKAT", ""
+]);
+
+function deteksiBarisHeaderLeger(rows) {
+  for (let r = 0; r < rows.length; r++) {
+    const row = (rows[r] || []).map(v => String(v || "").trim().toUpperCase());
+    const punyaNisAtauNama = row.includes("NIS") || row.includes("NAMA") || row.includes("NAMA SISWA");
+    const punyaMapel = row.some(v => MAPEL_BAKU.includes(v));
+    if (punyaNisAtauNama && punyaMapel) {
+      return r;
+    }
+  }
+  return -1;
+}
+
 function ekstrakTahunDanSemester(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase());
+    const idxSem = headers.findIndex(h => ["SEMESTER", "TP", "TAHUN PELAJARAN"].includes(h));
+    if (idxSem >= 0) {
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const val = String(rows[r]?.[idxSem] || "").trim();
+        if (val) {
+          const m = val.match(/(\d{4}\s*\/\s*\d{4})\s*(?:[-–—]|\s+)?(GANJIL|GENAP|GASAL|SEMESTER\s*[12I]+)?/i);
+          if (m) {
+            const tahun = m[1].replace(/\s+/g, "");
+            const sem = m[2] ? m[2].toUpperCase().replace(/\s+/g, " ") : "";
+            return sem ? `${tahun} ${sem}` : tahun;
+          }
+          return val;
+        }
+      }
+    }
+  }
+
   const kandidat = [
     rows?.[0]?.[0],
     rows?.[0]?.[1],
@@ -131,10 +172,22 @@ function ekstrakTahunDanSemester(rows) {
     return sem ? `${tahun} ${sem}` : tahun;
   }
 
-  return kandidat[0] || "2026/2027 GANJIL";
+  return kandidat[0] || "2024/2025 GENAP";
 }
 
 function ekstrakRombelC3(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase());
+    const idxKelas = headers.findIndex(h => ["KELAS", "ROMBEL", "ROMBLE"].includes(h));
+    if (idxKelas >= 0) {
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const val = String(rows[r]?.[idxKelas] || "").trim();
+        if (val) return val.replace(/^kelas\s*:?\s*/i, "").trim();
+      }
+    }
+  }
+
   const c3 = String(rows?.[2]?.[2] || "").replace(/^:\s*/, "").trim();
   if (c3 && !/^kelas$/i.test(c3)) {
     return c3.replace(/^kelas\s*:?\s*/i, "").trim();
@@ -145,14 +198,14 @@ function ekstrakRombelC3(rows) {
     .find(v => v && !/^kelas$/i.test(v));
   if (sekitarC3) return sekitarC3;
 
-  for (let r = 0; r < Math.min(rows.length, 5); r++) {
+  for (let r = 0; r < Math.min(rows.length, 6); r++) {
     for (let c = 0; c < Math.min((rows[r] || []).length, 6); c++) {
       const sel = String(rows[r][c] || "").trim();
-      const matchInline = sel.match(/^(?:kelas|rombel)\s*:?\s*(.+)$/i);
+      const matchInline = sel.match(/^(?:kelas|rombel|romble)\s*:?\s*(.+)$/i);
       if (matchInline && matchInline[1].trim()) {
         return matchInline[1].trim();
       }
-      if (/^(?:kelas|rombel)\s*:?$/i.test(sel)) {
+      if (/^(?:kelas|rombel|romble)\s*:?$/i.test(sel)) {
         const kanan = String(rows[r][c + 1] || "").replace(/^:\s*/, "").trim();
         if (kanan) return kanan;
       }
@@ -163,7 +216,23 @@ function ekstrakRombelC3(rows) {
 }
 
 function bacaKolomMapelAsli(rows) {
+  const headerIdx = deteksiBarisHeaderLeger(rows);
   const mapelCols = [];
+
+  if (headerIdx >= 0) {
+    const headers = (rows[headerIdx] || []).map(v => String(v || "").trim());
+    headers.forEach((h, col) => {
+      const upper = h.toUpperCase().replace(/\s+/g, " ").trim();
+      if (!upper) return;
+      if (/ketidakhadiran|sakit|izin|alpa|ekstrakurikuler|ekstra\s*kurikuler|keterangan\s*mapel/i.test(upper)) {
+        return;
+      }
+      if (KOLOM_NON_MAPEL.has(upper)) return;
+      mapelCols.push({ col, namaMapel: upper });
+    });
+    return mapelCols;
+  }
+
   for (let col = 4; col <= 24; col++) {
     const gabunganHeader = [rows[4]?.[col], rows[5]?.[col], rows[6]?.[col]]
       .map(v => String(v || "").trim())
@@ -181,7 +250,7 @@ function bacaKolomMapelAsli(rows) {
 
     mapelCols.push({
       col,
-      namaMapel: gabunganHeader
+      namaMapel: gabunganHeader.toUpperCase()
     });
   }
   return mapelCols;
@@ -207,21 +276,35 @@ async function prosesImportExcel() {
     const sheet = workbook.Sheets[workbook.SheetNames[0]];
     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
 
-    const semester = ekstrakTahunDanSemester(rows);
-    const kelas = ekstrakRombelC3(rows);
+    const headerIdx = deteksiBarisHeaderLeger(rows);
+    const headers = headerIdx >= 0 ? (rows[headerIdx] || []).map(v => String(v || "").trim().toUpperCase()) : [];
+
+    const idxNis = headerIdx >= 0 ? headers.findIndex(h => h === "NIS") : 3;
+    const idxNama = headerIdx >= 0 ? headers.findIndex(h => ["NAMA", "NAMA SISWA", "NAMA_SISWA"].includes(h)) : 1;
+    const idxKelas = headerIdx >= 0 ? headers.findIndex(h => ["KELAS", "ROMBEL", "ROMBLE"].includes(h)) : -1;
+    const idxSemester = headerIdx >= 0 ? headers.findIndex(h => ["SEMESTER", "TP", "TAHUN PELAJARAN"].includes(h)) : -1;
+
+    const semesterDefault = ekstrakTahunDanSemester(rows);
+    const kelasDefault = ekstrakRombelC3(rows);
     const mapelCols = bacaKolomMapelAsli(rows);
 
     const records = [];
     let jumlahSiswa = 0;
+    const startRow = headerIdx >= 0 ? headerIdx + 1 : 7;
 
-    for (let r = 7; r < rows.length; r++) {
+    for (let r = startRow; r < rows.length; r++) {
       const row = rows[r];
       const teksBaris = (row || []).map(v => String(v || "").trim()).join(" ");
       if (/keterangan\s*mapel/i.test(teksBaris)) break;
 
-      const namaSiswa = String(row?.[1] || "").trim();
-      const nis = String(row?.[3] || "").trim();
+      const namaSiswa = String(row?.[idxNama >= 0 ? idxNama : 1] || "").trim();
+      const nis = String(row?.[idxNis >= 0 ? idxNis : 3] || "").trim();
       if (!namaSiswa || !nis || isNaN(Number(nis))) continue;
+
+      const kelasBaris = idxKelas >= 0 ? String(row?.[idxKelas] || "").trim() : "";
+      const semesterBaris = idxSemester >= 0 ? String(row?.[idxSemester] || "").trim() : "";
+      const kelas = kelasBaris || kelasDefault;
+      const semester = semesterBaris || semesterDefault;
 
       jumlahSiswa++;
       for (const m of mapelCols) {
@@ -233,6 +316,8 @@ async function prosesImportExcel() {
           records.push({
             nis,
             nama_siswa: namaSiswa,
+            kelas,
+            semester,
             mapel: m.namaMapel,
             nilai: angka
           });
@@ -244,7 +329,7 @@ async function prosesImportExcel() {
       throw new Error("Tidak ada angka nilai yang terbaca. Pastikan kolom nilai di file Excel sudah terisi.");
     }
 
-    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelas} • ${semester}) ke database...`;
+    statusEl.textContent = `⏳ Mengirim ${records.length} nilai (${jumlahSiswa} siswa kelas ${kelasDefault} • ${semesterDefault}) ke database...`;
 
     const res = await fetch("/api/admin/import-leger", {
       method: "POST",
@@ -252,14 +337,14 @@ async function prosesImportExcel() {
         "Content-Type": "application/json",
         "X-Admin-User": user.username
       },
-      body: JSON.stringify({ semester, kelas, records })
+      body: JSON.stringify({ semester: semesterDefault, kelas: kelasDefault, records })
     });
     const data = await res.json();
 
     if (!data.success) throw new Error(data.message);
 
     statusEl.style.color = "#15803d";
-    statusEl.textContent = `✅ ${data.message} (${semester} • Kelas ${kelas})`;
+    statusEl.textContent = `✅ ${data.message} (${semesterDefault} • Kelas ${kelasDefault})`;
     fileInput.value = "";
     if (typeof muatDataAdminStaf === "function") muatDataAdminStaf();
     if (typeof muatNilaiSiswa === "function") muatNilaiSiswa();
@@ -271,7 +356,7 @@ async function prosesImportExcel() {
   }
 }
 
-async function muatNilaiSiswa() {
+function muatNilaiSiswa() {
   if (user.role !== "siswa") return;
   document.getElementById("panelSiswa").style.display = "block";
 
@@ -447,9 +532,16 @@ function susunDataSiswaLeger(sumber, { sem = "semua", rombel = "semua", cari = "
 
   siswaList.sort((a, b) => String(a.nis).localeCompare(String(b.nis), undefined, { numeric: true }));
 
+  const daftarMapelFinal = [
+    ...MAPEL_BAKU.filter(m => setMapel.has(m) || (sumber || []).some(r => String(r.mapel || "").trim().toUpperCase() === m)),
+    ...Array.from(setMapel).filter(m => !MAPEL_BAKU.includes(m))
+  ];
+  const adaMapelBaku = MAPEL_BAKU.some(m => setMapel.has(m));
+  const daftarMapel = adaMapelBaku ? [...new Set([...MAPEL_BAKU, ...Array.from(setMapel)])] : Array.from(setMapel);
+
   return {
     siswaList,
-    daftarMapel: Array.from(setMapel)
+    daftarMapel
   };
 }
 
